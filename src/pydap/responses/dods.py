@@ -246,22 +246,6 @@ def calculate_size(dataset):
             isinstance(var, BaseType) and DAP2_response_dtypemap(var.dtype).char == "S"
         ):
             return None
-        elif isinstance(var, BaseType):
-            if var.shape:
-                length += 8  # account for array size marker
-
-            size = int(np.prod(var.shape))
-
-            # Convert any numpy dtype to numpy dtype compatible
-            # with the DAP2 standard:
-            DAP2_dtype = DAP2_response_dtypemap(var.data.dtype)
-            if DAP2_dtype == np.ubyte:
-                length += size + (-size % 4)
-            else:
-                # Remember that numpy dtypes are upconverted to
-                # DAP2_dtype when sent in the response.
-                # Their length must thus be modified accordingly:
-                length += size * DAP2_dtype.itemsize
 
     # account for DDS
     length += len("".join(dds(dataset))) + len(b"Data:\n")
