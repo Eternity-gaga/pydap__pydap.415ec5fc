@@ -52,9 +52,6 @@ class HTMLResponse(BaseResponse):
         else:
             env = Environment(loader=ChoiceLoader(self.loaders))
 
-        env.filters["unquote"] = unquote
-        template = env.get_template("html.html")
-
         tokens = req.path_info.split("/")[1:]
         breadcrumbs = [
             {
