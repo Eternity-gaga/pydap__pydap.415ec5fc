@@ -21,7 +21,7 @@ except ImportError:
             self._exceptions = exceptions
 
         def __enter__(self):
-            pass
+            return None
 
         def __exit__(self, exctype, excinst, exctb):
             # Unlike isinstance and issubclass, CPython exception
