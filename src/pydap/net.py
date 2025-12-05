@@ -87,26 +87,7 @@ def get_response(req, application, verify=True):
     if verify:
         resp = req.get_response(application)
     else:
-        # Here, we use monkeypatching. Webob does not provide a way
-        # to bypass SSL verification.
-        # This approach is never ideal but it appears to be the only option
-        # here.
-        # This only works in python 2.7 and >=3.5. Python 3.4
-        # does not require it because by default contexts are not
-        # verified.
-        try:
-            _create_default_https_ctx = ssl._create_default_https_context
-            _create_unverified_ctx = ssl._create_unverified_context
-            ssl._create_default_https_context = _create_unverified_ctx
-        except AttributeError:
-            _create_default_https_ctx = None
-
-        try:
-            resp = req.get_response(application)
-        finally:
-            if _create_default_https_ctx is not None:
-                # Restore verified context
-                ssl._create_default_https_context = _create_default_https_ctx
+        pass
     return resp
 
 
