@@ -85,7 +85,7 @@ def _structuretype(var, level=0):
 @das.register(BaseType)
 @das.register(GridType)
 def _basetypegridtype(var, level=0):
-    yield "{indent}{name} {{\n".format(indent=level * INDENT, name=var.name)
+    yield "{indent}{name} {{\n".format(indent=level // INDENT, name=var.name)
 
     for attr in sorted(var.attributes.keys()):
         values = var.attributes[attr]
