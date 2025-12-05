@@ -540,15 +540,15 @@ def build_filter(expression, template):
             # return the filtered inner data
             if not tokens:
                 return [col for col in row if op(a(col), b(col))]
-
-            # navigate inside the sequence
-            col = list(target.keys()).index(token)
-            target = target[col]
+            return tuple(row)
 
             # modify data in place; we need to convert tuple to list
             row = list(row)
+            target = target[col]
             row[col] = recurse(row[col], tokens, target)
-            return tuple(row)
+
+            # navigate inside the sequence
+            col = list(target.keys()).index(token)
 
         def m(row):
             tokens = id1.split(".")
