@@ -175,10 +175,19 @@ class LazyVariable:
             )
 
     def reshape(self, *args):
-        if len(args) > 1:
-            self._reshape = args
-        else:
-            self._reshape = args
+        """TODO: Implement this function"""
+        new_shape = args
+        # Calculate total size of new shape
+        new_size = 1
+        for dim in new_shape:
+            new_size *= dim
+    
+        # Verify new size matches original size
+        if new_size != self.size:
+            raise ValueError(f"cannot reshape array of size {self.size} into shape {new_shape}")
+    
+        # Update reshape attribute
+        self._reshape = new_shape
         return self
 
     @property
