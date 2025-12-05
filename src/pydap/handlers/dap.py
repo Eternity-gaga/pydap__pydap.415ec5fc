@@ -625,19 +625,9 @@ class SequenceProxy(object):
             "%s=%s" % (self.id, encode(other))
         )
 
-    def __ne__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s!=%s" % (self.id, encode(other))
-        )
-
     def __ge__(self, other):
         return pydap.handlers.lib.ConstraintExpression(
             "%s>=%s" % (self.id, encode(other))
-        )
-
-    def __le__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s<=%s" % (self.id, encode(other))
         )
 
     def __gt__(self, other):
