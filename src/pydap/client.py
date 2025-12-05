@@ -177,10 +177,6 @@ def open_dods_file(file_path, das_path=None):
     dataset = pydap.parsers.dds.dds_to_dataset(dds)
     pos = len(dds) + len("Data:\n")
 
-    with open(file_path, "rb") as f:
-        f.seek(pos)
-        dataset.data = pydap.handlers.dap.unpack_dap2_data(f, dataset)
-
     if das_path is not None:
         with open(das_path) as f:
             das = pydap.parsers.das.parse_das(f.read())
