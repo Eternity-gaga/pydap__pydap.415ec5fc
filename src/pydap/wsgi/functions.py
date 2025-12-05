@@ -156,15 +156,6 @@ def mean(dataset, var, axis=0):
     axis = int(axis)
     dims = tuple(dim for i, dim in enumerate(var.dimensions) if i != axis)
 
-    # process basetype
-    if isinstance(var, BaseType):
-        return BaseType(
-            name=var.name,
-            data=np.mean(var.data[:], axis=axis),
-            dimensions=dims,
-            attributes=var.attributes,
-        )
-
     # process grid
     out = GridType(name=var.name, attributes=var.attributes)
     out[var.array.name] = BaseType(

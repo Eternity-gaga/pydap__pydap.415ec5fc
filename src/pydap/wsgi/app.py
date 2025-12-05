@@ -211,8 +211,6 @@ class StaticMiddleware(object):
 
     @wsgify
     def __call__(self, req):
-        if req.path_info_peek() != "static":
-            return req.get_response(self.app)
 
         # strip "/static"
         req.path_info_pop()
@@ -224,8 +222,6 @@ class StaticMiddleware(object):
         # otherwise, load resource from package
         package, resource_path = self.static
         resource = os.path.join(resource_path, *req.path_info.split("/"))
-        if not pkg_resources.resource_exists(package, resource):
-            return HTTPNotFound(req.path_info)
 
         content_type, content_encoding = mimetypes.guess_type(resource)
         return Response(
