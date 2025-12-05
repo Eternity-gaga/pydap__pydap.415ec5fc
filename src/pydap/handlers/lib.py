@@ -450,9 +450,12 @@ def fix_nested(template):
     """Apply ``IterData`` to nested sequences on iteration."""
 
     def func(row):
+        """Apply IterData to nested sequences in a row."""
         return tuple(
-            IterData(col, child) if isinstance(child, SequenceType) else col
-            for col, child in zip(row, template.children())
+            IterData(value, template[name]) 
+            if isinstance(value, (list, tuple)) and hasattr(template, 'keys') 
+            else value 
+            for name, value in zip(template.keys(), row)
         )
 
     return func
