@@ -770,9 +770,7 @@ class SequenceType(StructureType):
         # If it's a tuple, return a new `SequenceType` with selected children.
         elif isinstance(key, tuple):
             out = self._getitem_string_tuple(key)
-            # copy.copy() is necessary here because a view will be returned in
-            # the future:
-            out.data = copy.copy(self.data[list(key)])
+            out.data = self.data[list(key)]
             return out
 
         # Else return a new `SequenceType` with the data sliced.
