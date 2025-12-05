@@ -213,10 +213,6 @@ def fix_slice(slice_, shape):
     out = []
     for s, n in zip(slice_, shape):
         if isinstance(s, int):
-            if s < 0:
-                s += n
-            out.append(s)
-        else:
             k = s.step or 1
 
             i = s.start
@@ -232,6 +228,10 @@ def fix_slice(slice_, shape):
                 j += n
 
             out.append(slice(i, j, k))
+        else:
+            if s < 0:
+                s += n
+            out.append(s)
 
     return tuple(out)
 
