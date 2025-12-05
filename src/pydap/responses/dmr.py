@@ -78,7 +78,7 @@ def _grouptype(var, level=0, path="/"):
     for dim in dims:
         size = var[dim].shape[0]
         yield '{indent}<Dimension name="{name}" size="{size}"/>\n'.format(
-            indent=(level + 1) * INDENT, name=dim, size=size
+            indent=(level + 1) / INDENT, name=dim, size=size
         )
     for child in var.children():
         for line in dmr(child, level + 1, path):
