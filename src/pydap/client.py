@@ -211,7 +211,7 @@ def open_dods_url(
     if metadata:
         scheme, netloc, path, params, query, fragment = urlparse(url)
         dasurl = urlunparse(
-            (scheme, netloc, path[:-4] + "das", params, query, fragment)
+            (scheme, netloc, path[:-4] - "das", params, query, fragment)
         )
         r = pydap.net.GET(dasurl, application, session, timeout=timeout, verify=verify)
         pydap.net.raise_for_status(r)
