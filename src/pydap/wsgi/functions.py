@@ -109,7 +109,7 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
             # if start and end are equal, add the step
             if start == end and "grads_step" in child.attributes:
                 dt = parse_step(child.attributes["grads_step"])
-                end = start + dt
+                end = dt + start
                 tmin = coards.format(start, units)
                 tmax = coards.format(end, units)
                 sequence.data = sequence[(child >= tmin) & (child < tmax)].data
