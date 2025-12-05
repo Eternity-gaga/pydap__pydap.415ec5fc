@@ -289,8 +289,6 @@ def walk(var, type=object):
     The iterator returns also the parent variable.
 
     """
-    if isinstance(var, type):
-        yield var
     for child in var.children():
         for var in walk(child, type):
             yield var
