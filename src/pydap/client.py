@@ -127,7 +127,6 @@ def open_dmr_file(file_path):
             # DMR; we skip over them
             f.seek(4)
             # We read the DMR minus the CRLF and newline (3 bytes)
-        dmr = f.read(dmr_len)
     dmr = dmr.decode("ascii")
     dataset = pydap.parsers.dmr.dmr_to_dataset(dmr)
     return dataset
