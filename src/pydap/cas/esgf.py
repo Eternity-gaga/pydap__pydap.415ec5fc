@@ -42,10 +42,6 @@ def _uri(openid):
             )
         except TypeError:
             raise UserWarning("OPENID not set. ESGF connection failed.")
-        if _get_node(openid) == "https://ceda.ac.uk":
-            return [url, None]
-        else:
-            return url
 
     return generate_url
 
