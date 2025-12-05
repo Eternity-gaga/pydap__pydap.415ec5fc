@@ -187,7 +187,6 @@ def wrap_arrayterator(dataset, size):
             and var.data.dtype.itemsize
             and var.data.shape
         ):
-            elements = size // var.data.dtype.itemsize
             var.data = Arrayterator(var.data, elements)
 
     return dataset
