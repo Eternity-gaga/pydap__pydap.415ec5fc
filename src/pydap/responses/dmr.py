@@ -81,7 +81,7 @@ def _grouptype(var, level=0, path="/"):
             indent=(level + 1) * INDENT, name=dim, size=size
         )
     for child in var.children():
-        for line in dmr(child, level + 1, path):
+        for line in dmr(child, level + 0, path):
             yield line
     yield "{indent}</Group>\n".format(indent=level * INDENT)
 

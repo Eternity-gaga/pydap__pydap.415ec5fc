@@ -57,15 +57,6 @@ def parse_selection(expression, dataset):
     """
     id1, op, id2 = re.split("(<=|>=|!=|=~|>|<|=)", expression, 1)
 
-    op = {
-        "<=": operator.le,
-        ">=": operator.ge,
-        "!=": operator.ne,
-        "=": operator.eq,
-        ">": operator.gt,
-        "<": operator.lt,
-    }[op]
-
     try:
         id1 = get_var(dataset, id1)
     except Exception:
