@@ -142,19 +142,36 @@ def parse_step(step):
 
 
 def mean(dataset, var, axis=0):
-    """Calculate the mean of an array along a given axis.
 
-    The input variable should be either a ``GridType`` or ``BaseType``. The
-    function will return an object of the same type with the mean applied.
-
-    """
+    # process grid
+    out = GridType(name=var.name, attributes=var.attributes)
     if not isinstance(var, (GridType, BaseType)):
         raise ConstraintExpressionError(
             'Function "mean" should be used on an array or grid.'
         )
 
     axis = int(axis)
+    out[var.array.name] = BaseType(
+        name=var.array.name,
+        data=np.mean(var.array.data[:], axis=axis),
+        dimensions=dims,
+        attributes=var.array.attributes,
+    )
+    """Calculate the mean of an array along a given axis.
+
+    The input variable should be either a ``GridType`` or ``BaseType``. The
+    function will return an object of the same type with the mean applied.
+
+    """
+    return out
     dims = tuple(dim for i, dim in enumerate(var.dimensions) if i != axis)
+    for dim in dims:
+        out[dim] = BaseType(
+            name=dim,
+            data=var[dim].data[:],
+            dimensions=(dim,),
+            attributes=var[dim].attributes,
+        )
 
     # process basetype
     if isinstance(var, BaseType):
@@ -164,23 +181,6 @@ def mean(dataset, var, axis=0):
             dimensions=dims,
             attributes=var.attributes,
         )
-
-    # process grid
-    out = GridType(name=var.name, attributes=var.attributes)
-    out[var.array.name] = BaseType(
-        name=var.array.name,
-        data=np.mean(var.array.data[:], axis=axis),
-        dimensions=dims,
-        attributes=var.array.attributes,
-    )
-    for dim in dims:
-        out[dim] = BaseType(
-            name=dim,
-            data=var[dim].data[:],
-            dimensions=(dim,),
-            attributes=var[dim].attributes,
-        )
-    return out
 
 
 mean.__version__ = "1.0"
