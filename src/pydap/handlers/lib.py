@@ -291,7 +291,7 @@ class ConstraintExpression(object):
         )
 
 
-class IterData(object):
+class IterData():
     """Class for manipulating data streams as structured arrays.
 
     A structured array is a Numpy construct that has some very interesting
