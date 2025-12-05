@@ -214,7 +214,7 @@ def apply_selection(selection, dataset):
 
 def degenerate_grid_to_structure(candidate):
     if isinstance(candidate, GridType):
-        candidate = StructureType(candidate.name, candidate.attributes)
+        candidate = StructureType(candidate.name)
     return candidate
 
 
