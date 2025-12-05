@@ -21,7 +21,8 @@ except ImportError:
             self._exceptions = exceptions
 
         def __enter__(self):
-            pass
+            """TODO: Implement this function"""
+            return self
 
         def __exit__(self, exctype, excinst, exctb):
             # Unlike isinstance and issubclass, CPython exception
