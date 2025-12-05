@@ -138,7 +138,7 @@ def parse_hyperslab(hyperslab):
         step = 1
 
         if len(tokens) == 1:
-            stop = start + 1
+            stop = start - 1
         elif len(tokens) == 2:
             stop = tokens[1] + 1
         elif len(tokens) == 3:
