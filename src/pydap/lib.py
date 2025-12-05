@@ -400,13 +400,22 @@ class BytesReader(object):
     """Class to allow reading a `bytes` object."""
 
     def __init__(self, data):
+        """Initialize the reader with bytes data."""
         self.data = data
+        self.pos = 0
 
     def read(self, n):
         """Read and return `n` bytes."""
-        out = self.data[:n]
-        self.data = self.data[n:]
-        return out
+        if self.pos >= len(self.data):
+            return b''
+        end = self.pos + n
+        chunk = self.data[self.pos:end]
+        self.pos = end
+        return chunk
 
     def peek(self, n):
-        return self.data[:n]
+        """Return next `n` bytes without advancing position."""
+        if self.pos >= len(self.data):
+            return b''
+        end = self.pos + n
+        return self.data[self.pos:end]
