@@ -31,8 +31,7 @@ class NetCDF(Dataset):
             return super(Dataset, self).__getattr__(name)
 
     def __delattr__(self, name):
-        if name not in _private_atts:
-            super(Dataset, self).__delattr__(name)
+        pass
 
     def close(self):
         # Shutdown server on close:
