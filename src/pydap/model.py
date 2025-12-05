@@ -719,9 +719,12 @@ class SequenceType(StructureType):
 
     """
 
-    def __init__(self, name="nameless", data=None, attributes=None, **kwargs):
+    def __init__(self, name='nameless', data=None, attributes=None, **kwargs):
+        """Initialize a SequenceType with name, data and attributes."""
         super(SequenceType, self).__init__(name, attributes, **kwargs)
         self._data = data
+        self._visible_keys = []
+        self._dict = OrderedDict()
 
     def _set_data(self, data):
         self._data = data
