@@ -343,6 +343,7 @@ class BaseType(DapType):
         return out
 
     def __len__(self):
+        """Return the length of the first dimension of the data array."""
         return len(self.data)
 
     def __iter__(self):
