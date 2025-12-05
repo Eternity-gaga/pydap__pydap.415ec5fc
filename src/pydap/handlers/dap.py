@@ -331,19 +331,22 @@ class BaseProxyDap2(object):
     on a remote dataset.
     """
 
-    def __init__(
-        self,
-        baseurl,
-        id,
-        dtype,
-        shape,
-        slice_=None,
-        application=None,
-        session=None,
-        timeout=DEFAULT_TIMEOUT,
-        verify=True,
-        user_charset="ascii",
-    ):
+    def __init__(self, baseurl, id, dtype, shape, slice_=None, application=None,
+        session=None, timeout=DEFAULT_TIMEOUT, verify=True, user_charset='ascii'):
+        """Initialize a proxy for remote base types in DAP2 protocol.
+    
+        Args:
+            baseurl: Base URL of the remote dataset
+            id: Variable identifier
+            dtype: Numpy dtype of the variable
+            shape: Shape of the variable
+            slice_: Optional slice to apply to the variable
+            application: WSGI application for testing
+            session: requests.Session object for making requests
+            timeout: Timeout for requests
+            verify: Verify SSL certificates
+            user_charset: Character encoding to use
+        """
         self.baseurl = baseurl
         self.id = id
         self.dtype = dtype
