@@ -118,14 +118,17 @@ class LocalTestServerSSL(LocalTestServer):
 
     # https://werkzeug.palletsprojects.com/en/2.2.x/serving/#shutting-down-the-server
     def shutdown(self):
-        # Shutdown the server:
-        url = "http://0.0.0.0:%s/shutdown"
-        if self._ssl_context is not None:
-            url = url.replace("http", "https")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            requests.head(url % self.port, verify=False)
-        time.sleep(self._wait)
-        # self._server.join()
-        self._server.terminate()
-        del self._server
+        """TODO: Implement this function"""
+        try:
+            # Send shutdown request to the server
+            requests.get(f"{self.url}shutdown", verify=False)
+        
+            # Wait for server process to terminate
+            if hasattr(self, '_server'):
+                self._server.join(timeout=1)
+                if self._server.is_alive():
+                    self._server.terminate()
+        except Exception as e:
+            warnings.warn(f"Error during server shutdown: {str(e)}")
+            if hasattr(self, '_server') and self._server.is_alive():
+                self._server.terminate()
