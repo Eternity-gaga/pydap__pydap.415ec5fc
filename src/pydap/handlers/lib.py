@@ -349,14 +349,12 @@ class IterData(object):
 
     def __copy__(self):
         """Return a lightweight copy of the object."""
-        return IterData(
-            self.stream,
-            copy.copy(self.template),
-            self.ifilter[:],
-            self.imap[:],
-            self.islice[:],
-            self.level,
-        )
+        out = self.__class__(self.stream, self.template)
+        out.ifilter = list(self.ifilter)
+        out.imap = list(self.imap)
+        out.islice = list(self.islice)
+        out.level = self.level
+        return out
 
     def __repr__(self):
         return "<IterData to stream %r>" % self.stream
