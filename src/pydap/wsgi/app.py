@@ -43,26 +43,21 @@ class DapServer(object):
     """A directory app that creates file listings and handle DAP requests."""
 
     def __init__(self, path, templates=None):
+        """Initialize the DAP server with data path and template directory."""
         self.path = os.path.abspath(path)
-
-        # the default loader reads templates from the package
-        loaders = [PackageLoader("pydap.wsgi", "templates")]
-
-        # optionally, the user can also specify a template directory that will
-        # override the default templates; this should have precedence over the
-        # default templates
+        self.handlers = load_handlers()
+    
+        # set up template loaders
+        loaders = []
         if templates is not None:
-            loaders.insert(0, FileSystemLoader(templates))
-
-        # set the rendering environment; this is also used by pydap responses
-        # that need to render templates (like HTML, WMS, KML, etc.)
+            loaders.append(FileSystemLoader(templates))
+        loaders.append(PackageLoader("pydap.wsgi", "templates"))
+        loaders.append(PackageLoader("pydap.responses.html", "templates"))
+    
+        # create environment
         self.env = Environment(loader=ChoiceLoader(loaders))
         self.env.filters["datetimeformat"] = datetimeformat
         self.env.filters["datetimeformat_iso"] = datetimeformat_iso
-        self.env.filters["unquote"] = unquote
-
-        # cache available handlers, so we don't need to load them every request
-        self.handlers = load_handlers()
 
     @wsgify
     def __call__(self, req):
