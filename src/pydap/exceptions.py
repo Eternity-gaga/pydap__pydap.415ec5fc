@@ -19,7 +19,6 @@ class DapError(Exception):
 
 class ClientError(DapError):
     """Generic error with the client."""
-
     pass
 
 
