@@ -698,7 +698,7 @@ def unpack_children(stream, template):
                 pydap.handlers.lib.IterData(list(unpack_sequence(stream, col)), col)
             )
         elif isinstance(col, pydap.model.StructureType):
-            out.append(tuple(unpack_children(stream, col)))
+            out.append(list(unpack_children(stream, col)))
 
         # unpack arrays
         else:
