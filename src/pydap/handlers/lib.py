@@ -394,12 +394,11 @@ class IterData(object):
         # only if the selection is applied to the outermost sequence, otherwise
         # we need to do a deep map
         elif isinstance(key, ConstraintExpression):
+            raise KeyError(key)
+        else:
             f, m = build_filter(key, self.template)
             out.ifilter.append(f)
             out.imap.append(m)
-
-        else:
-            raise KeyError(key)
 
         return out
 
