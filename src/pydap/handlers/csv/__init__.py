@@ -271,11 +271,11 @@ class CSVData(IterData):
 
     def __copy__(self):
         """Return a lightweight copy."""
-        return self.__class__(
+        return CSVData(
             self.filepath,
-            copy.copy(self.template),
-            self.ifilter[:],
-            self.imap[:],
-            self.islice[:],
-            self.level,
+            self.template,
+            ifilter=copy.copy(self.ifilter),
+            imap=copy.copy(self.imap),
+            islice=copy.copy(self.islice),
+            level=self.level
         )
