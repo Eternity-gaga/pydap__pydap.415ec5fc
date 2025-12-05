@@ -23,7 +23,7 @@ class ClientError(DapError):
     pass
 
 
-class ServerError(DapError):
+class ServerError(Exception):
     """Generic error with the server."""
 
     pass
