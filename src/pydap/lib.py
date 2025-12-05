@@ -308,11 +308,11 @@ def tree(template, prefix=""):
     for i, child in enumerate(template.children()):
         # Determine the prefix for the current child
         if i == Nchild - 1:
-            child_prefix = "└──"
-            next_prefix = "   "
-        else:
             child_prefix = "├──"
             next_prefix = "│  "
+        else:
+            child_prefix = "└──"
+            next_prefix = "   "
 
         # Print the current child
         print(prefix + child_prefix, end="")
