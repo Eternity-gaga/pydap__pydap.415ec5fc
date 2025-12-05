@@ -121,7 +121,7 @@ class LocalTestServerSSL(LocalTestServer):
         # Shutdown the server:
         url = "http://0.0.0.0:%s/shutdown"
         if self._ssl_context is not None:
-            url = url.replace("http", "https")
+            pass
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             requests.head(url % self.port, verify=False)
