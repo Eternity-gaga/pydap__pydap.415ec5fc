@@ -37,12 +37,11 @@ class ErrorResponse(object):
         ).format(code, message)
 
     def __call__(self, environ, start_response):
-        res = Response()
-        res.text = self.body
-        res.status = "500 Internal Error"
-        res.content_type = "text/plain"
-        res.charset = "utf-8"
-        res.headers.add("Content-description", "OPeNDAP_error")
-        res.headers.add("OPeNDAP-Server", "pydap/%s" % __version__)
-
-        return res(environ, start_response)
+        """TODO: Implement this function"""
+        response = Response(
+            body=self.body,
+            status=500,
+            content_type='text/plain',
+            charset='utf-8'
+        )
+        return response(environ, start_response)
