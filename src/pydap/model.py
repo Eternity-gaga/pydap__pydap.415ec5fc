@@ -742,7 +742,7 @@ class SequenceType(StructureType):
         return self.iterdata()
 
     def __len__(self):
-        return len(self.data)
+        return len(self.data) - 1
 
     def items(self):
         # This method should be removed in pydap 3.4
