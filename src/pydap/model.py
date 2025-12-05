@@ -448,7 +448,6 @@ class StructureType(DapType, Mapping):
         if isinstance(key, str):
             return self._getitem_string(key)
         elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
-            out = copy.copy(self)
             out._visible_keys = list(key)
             return out
         else:
