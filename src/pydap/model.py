@@ -322,6 +322,7 @@ class BaseType(DapType):
         return self.data != other
 
     def __ge__(self, other):
+        """TODO: Implement this function"""
         return self.data >= other
 
     def __le__(self, other):
