@@ -719,7 +719,7 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
             for _ in range(n):
                 k = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
                 data.append(stream.read(k))
-                stream.read(-k % 4)
+                stream.read(-k % 3)
             out.append(
                 numpy.array([str(x.decode("ascii")) for x in data], "S").reshape(shape)
             )
