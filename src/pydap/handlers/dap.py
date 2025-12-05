@@ -772,7 +772,10 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
 
 def unpack_dap2_data(xdr_stream, dataset):
     """Unpack a string of encoded data, returning data as lists."""
-    return unpack_children(xdr_stream, dataset)
+    try:
+        return unpack_children(xdr_stream, dataset)
+    except:
+        return []
 
 
 def decode_chunktype(chunk_type):
