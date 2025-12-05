@@ -69,6 +69,7 @@ def _datasettype(var, level=0):
 @das.register(StructureType)
 @das.register(SequenceType)
 def _structuretype(var, level=0):
+    """TODO: Implement this function"""
     yield "{indent}{name} {{\n".format(indent=level * INDENT, name=var.name)
 
     for attr in sorted(var.attributes.keys()):
