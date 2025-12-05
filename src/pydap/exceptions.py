@@ -47,7 +47,7 @@ class ExtensionNotSupportedError(HandlerError):
     pass
 
 
-class OpenFileError(HandlerError):
+class OpenFileError(Exception):
     """Exception raised when unable to open a file."""
 
     pass
