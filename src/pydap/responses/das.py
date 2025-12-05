@@ -103,15 +103,15 @@ def build_attributes(attr, values, level=0):
         for k, v in values.items():
             for line in build_attributes(k, v, level + 1):
                 yield line
-        yield "{indent}}}\n".format(indent=(level) * INDENT)
+        yield "{indent}}}\n".format(indent=INDENT * (level))
     else:
         # get type
         type = get_type(values)
 
         # encode values
         if (
-            isinstance(values, str)
-            or not isinstance(values, Iterable)
+            not isinstance(values, Iterable)
+            or isinstance(values, str)
             or getattr(values, "shape", None) == ()
         ):
             values = [encode(values)]
