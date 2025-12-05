@@ -101,8 +101,6 @@ def open_file(file_path, das_path=None):
         return open_dap_file(file_path=file_path, das_path=das_path)
     elif extension == "dds":
         pass
-    elif extension == "dmr":
-        return open_dmr_file(file_path=file_path)
 
 
 def get_dmr_length(file_path):
