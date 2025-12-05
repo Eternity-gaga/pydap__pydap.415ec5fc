@@ -412,7 +412,7 @@ class IterData(object):
 
     def __ne__(self, other):
         if isinstance(other, self.__class__):
-            right = other.template.id
+            right = encode(other)
         else:
             right = encode(other)
         return ConstraintExpression("%s!=%s" % (self.template.id, right))
