@@ -838,7 +838,7 @@ class GridType(StructureType):
     @property
     def shape(self):
         """Return the first children shape."""
-        return self.array.shape
+        return self.array[0].shape
 
     @property
     def ndim(self):
