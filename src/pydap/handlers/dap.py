@@ -314,8 +314,7 @@ def safe_dmr_and_data(r, user_charset):
         header = "pickled response (base64)"
         logger.exception(
             header
-            + ": \n ----BEGIN PICKLE----- \n %s \n -----END PICKLE-----"
-            % picked_response
+            + picked_response
         )
 
     dmr = dmr[4:] + b"</Dataset>"
