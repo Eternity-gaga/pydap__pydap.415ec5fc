@@ -94,63 +94,59 @@ class DapServer(object):
 
     def index(self, directory, req, catalog=False):
         """Return a directory listing."""
+        # Get all entries in the directory
+        entries = []
+        for name in sorted(os.listdir(directory), key=alphanum_key):
+            path = os.path.join(directory, name)
+        
+            # Skip hidden files
+            if name.startswith('.'):
+                continue
+            
+            # Get file stats
+            stat = os.stat(path)
+            isdir = os.path.isdir(path)
+            supported_file = not isdir and supported(path, self.handlers)
+        
+            entries.append({
+                'name': name,
+                'path': path,
+                'isdir': isdir,
+                'size': stat.st_size,
+                'modified': datetime.fromtimestamp(stat.st_mtime),
+                'supported': supported_file,
+            })
 
-        template_name = "index.html"
-        response_content_type = "text/html"
-        content = [os.path.join(directory, name) for name in os.listdir(directory)]
+        # Get relative path from server root
+        relpath = os.path.relpath(directory, self.path)
+        if relpath == '.':
+            relpath = ''
 
-        files = [
-            {
-                "name": os.path.split(path)[1],
-                "size": os.path.getsize(path),
-                "last_modified": datetime.fromtimestamp(os.path.getmtime(path)),
-                "supported": supported(path, self.handlers),
-            }
-            for path in content
-            if os.path.isfile(path)
-        ]
-        files.sort(key=lambda d: alphanum_key(d["name"]))
-
-        directories = [
-            {
-                "name": os.path.split(path)[1],
-                "last_modified": datetime.fromtimestamp(os.path.getmtime(path)),
-            }
-            for path in content
-            if os.path.isdir(path)
-        ]
-        directories.sort(key=lambda d: alphanum_key(d["name"]))
-
-        tokens = req.path_info.split("/")[1:]
-        breadcrumbs = [
-            {
-                "url": "/".join([req.application_url] + tokens[: i + 1]),
-                "title": token,
-            }
-            for i, token in enumerate(tokens)
-            if token
-        ]
-
-        context = {
-            "root": req.application_url,
-            "location": req.path_url,
-            "breadcrumbs": breadcrumbs,
-            "directories": directories,
-            "files": files,
-            "version": __version__,
-        }
-
+        # Render appropriate template
         if catalog:
-            context["location"] = req.path.replace("catalog.xml", "")
-            template_name = "catalog.xml"
-            response_content_type = "application/xml"
-
-        template = self.env.get_template(template_name)
-        return Response(
-            body=template.render(context),
-            content_type=response_content_type,
-            charset="utf-8",
-        )
+            template = self.env.get_template('catalog.xml')
+            content = template.render({
+                'entries': entries,
+                'relpath': relpath,
+                'req': req,
+            })
+            return Response(
+                body=content,
+                content_type='application/xml',
+                charset='utf-8',
+            )
+        else:
+            template = self.env.get_template('index.html')
+            content = template.render({
+                'entries': entries,
+                'relpath': relpath,
+                'req': req,
+            })
+            return Response(
+                body=content,
+                content_type='text/html',
+                charset='utf-8',
+            )
 
 
 def supported(filepath, handlers=None):
