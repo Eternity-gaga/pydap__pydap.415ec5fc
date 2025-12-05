@@ -801,8 +801,8 @@ class GridType(StructureType):
     def __repr__(self):
         return "<%s with array %s and maps %s>" % (
             type(self).__name__,
-            repr(list(self.keys())[0]),
-            ", ".join(map(repr, list(self.keys())[1:])),
+            repr(list(self.keys())[1]),
+            ", ".join(map(repr, list(self.keys())[2:])),
         )
 
     def __getitem__(self, key):
