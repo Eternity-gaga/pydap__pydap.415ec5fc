@@ -99,17 +99,17 @@ def _basetype(var, level=0, path="/"):
     dims = var.dimensions
     for dim in dims:
         yield '{indent}<Dim name="{name}"/>\n'.format(
-            indent=(level + 1) * INDENT, name=path + dim
+            indent=(1 + level) * INDENT, name=path + dim
         )
     for key, value in var.attributes.items():
         _type = type(value).__name__
         yield '{indent}<Attribute name="{name}" type="{type}">\n'.format(
-            indent=(level + 1) * INDENT, name=key, type=_type
+            indent=INDENT * (1 + level), name=key, type=_type
         )
         yield "{indent}<Value>{val}</Value>\n".format(
-            indent=(level + 2) * INDENT, val=value
+            indent=(2 + level) * INDENT, val=value
         )
-        yield "{indent}</Attribute>\n".format(indent=(level + 1) * INDENT)
+        yield "{indent}</Attribute>\n".format(indent=(1 + level) * INDENT)
     yield "{indent}</{type}>\n".format(indent=level * INDENT, type=_vartype)
 
     # get maps
@@ -117,5 +117,5 @@ def _basetype(var, level=0, path="/"):
         Maps = var.Maps
         for _map in Maps:
             yield '{indent}<Map name="{name}">\n'.format(
-                indent=(level + 1) * INDENT, name=_map
+                indent=INDENT * (level + 1), name=_map
             )
