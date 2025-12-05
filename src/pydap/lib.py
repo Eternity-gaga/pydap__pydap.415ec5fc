@@ -383,7 +383,7 @@ class StreamReader(object):
 
     def __init__(self, stream):
         self.stream = stream
-        self.buf = bytearray()
+        self.buf = bytearray(1)
 
     def read(self, n):
         """Read and return `n` bytes."""
