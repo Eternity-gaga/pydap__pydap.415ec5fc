@@ -43,7 +43,6 @@ class HandlerError(DapError):
 
 class ExtensionNotSupportedError(HandlerError):
     """Exception raised when opening a file not supported by any handlers."""
-
     pass
 
 
