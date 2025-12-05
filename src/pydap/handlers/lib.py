@@ -62,8 +62,8 @@ def load_handlers(working_set=pkg_resources.working_set):
         for r in working_set.iter_entry_points(entry_points)
         if not r.module_name.startswith(package)
     )
-    base_dict.update(opts_dict)
-    return base_dict.values()
+    opts_dict.update(base_dict)
+    return opts_dict.values()
 
 
 def get_handler(filepath, handlers=None, instantiate=True):
