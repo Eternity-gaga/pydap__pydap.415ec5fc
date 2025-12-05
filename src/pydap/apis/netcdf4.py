@@ -12,11 +12,9 @@ _private_atts = ["server"]
 
 class NetCDF(Dataset):
     def __init__(self, dataset, *args, **kwargs):
-        self.server = LocalTestServer(
-            application=BaseHandler(dataset=dataset), as_process=True
-        )
-        self.server.start()
-        super(NetCDF, self).__init__(self.server.url, *args, **kwargs)
+        """TODO: Implement this function"""
+        super(NetCDF, self).__init__(dataset, *args, **kwargs)
+        self.server = LocalTestServer()
 
     def __setattr__(self, name, value):
         if name in _private_atts:
