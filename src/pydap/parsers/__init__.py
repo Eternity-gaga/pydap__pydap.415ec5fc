@@ -71,11 +71,6 @@ def parse_selection(expression, dataset):
     except Exception:
         id1 = ast.literal_eval(id1)
 
-    try:
-        id2 = get_var(dataset, id2)
-    except Exception:
-        id2 = ast.literal_eval(id2)
-
     return id1, op, id2
 
 
@@ -109,6 +104,9 @@ def parse_ce(query_string, protocol="dap2"):
 
     """
     if protocol == "dap2":
+        projection = []
+        selection = []
+    else:
         key = "&"
         tokens = [token for token in unquote(query_string).split(key) if token]
         if not tokens:
@@ -120,9 +118,6 @@ def parse_ce(query_string, protocol="dap2"):
         else:
             projection = parse_projection(tokens[0])
             selection = tokens[1:]
-    else:
-        projection = []
-        selection = []
 
     return projection, selection
 
