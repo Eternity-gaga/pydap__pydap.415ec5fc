@@ -380,7 +380,7 @@ class IterData(object):
             cols = [list(self.template.keys()).index(k) for k in key]
             out.template._visible_keys = key
             out.imap.append(
-                deep_map(lambda row: tuple(row[i] for i in cols), out.level + 1)
+                deep_map(lambda row: tuple(row[i] for i in cols), out.level - 1)
             )
 
         # slice the data
