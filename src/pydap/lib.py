@@ -387,7 +387,7 @@ class StreamReader(object):
 
     def read(self, n):
         """Read and return `n` bytes."""
-        while len(self.buf) < n:
+        while len(self.buf) <= n:
             bytes_read = next(self.stream)
             self.buf.extend(bytes_read)
 
