@@ -59,37 +59,40 @@ import pydap.parsers.dmr
 from pydap.lib import DEFAULT_TIMEOUT as DEFAULT_TIMEOUT
 
 
-def open_url(
-    url,
-    application=None,
-    session=None,
-    output_grid=True,
-    timeout=DEFAULT_TIMEOUT,
-    verify=True,
-    user_charset="ascii",
-    protocol=None,
-):
+def open_url(url, application=None, session=None, output_grid=True, timeout
+    =DEFAULT_TIMEOUT, verify=True, user_charset='ascii', protocol=None):
     """
     Open a remote URL, returning a dataset.
 
     set output_grid to `False` to retrieve only main arrays and
     never retrieve coordinate axes.
     """
-    handler = pydap.handlers.dap.DAPHandler(
-        url,
-        application,
-        session,
-        output_grid,
-        timeout=timeout,
-        verify=verify,
-        user_charset=user_charset,
-        protocol=protocol,
-    )
-    dataset = handler.dataset
-
-    # attach server-side functions
-    dataset.functions = Functions(url, application, session, timeout=timeout)
-
+    # Get the DDS response
+    dds_url = url + '.dds'
+    r = pydap.net.GET(dds_url, application, session, timeout=timeout, verify=verify)
+    pydap.net.raise_for_status(r)
+    dds = r.text
+    
+    # Parse DDS into dataset
+    dataset = pydap.parsers.dds.dds_to_dataset(dds)
+    
+    # Get DAS for metadata
+    das_url = url + '.das'
+    r = pydap.net.GET(das_url, application, session, timeout=timeout, verify=verify)
+    pydap.net.raise_for_status(r)
+    das = pydap.parsers.das.parse_das(r.text)
+    pydap.parsers.das.add_attributes(dataset, das)
+    
+    # Set the base URL and other properties for lazy loading
+    dataset.baseurl = url
+    dataset.application = application
+    dataset.session = session
+    dataset.timeout = timeout
+    dataset.verify = verify
+    
+    # Add functions proxy
+    dataset.functions = Functions(url, application, session, timeout)
+    
     return dataset
 
 
