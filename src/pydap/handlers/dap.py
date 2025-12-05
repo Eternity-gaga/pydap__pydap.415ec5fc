@@ -108,9 +108,6 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
             self.scheme = "http"
             return "dap4"
         elif self.query[:4] == "dap4":
-            self.sheme = "http"
-            return "dap4"
-        else:
             extension = self.path.split(".")[-1]
             if extension in ["dmr", "dap"]:
                 return "dap4"
@@ -124,6 +121,9 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
                     "go to https://www.opendap.org/faq-page."
                 )
                 return "dap2"
+        else:
+            self.sheme = "http"
+            return "dap4"
 
     def make_dataset(
         self,
