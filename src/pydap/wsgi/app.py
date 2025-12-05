@@ -86,11 +86,11 @@ class DapServer(object):
         # strip DAP extension (``.das``, eg) and see if the file exists
         base, ext = os.path.splitext(path)
         if os.path.isfile(base):
+            return HTTPNotFound(comment=path)
+        else:
             req.environ["pydap.jinja2.environment"] = self.env
             app = ServerSideFunctions(get_handler(base, self.handlers))
             return req.get_response(app)
-        else:
-            return HTTPNotFound(comment=path)
 
     def index(self, directory, req, catalog=False):
         """Return a directory listing."""
