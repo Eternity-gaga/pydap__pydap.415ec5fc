@@ -739,7 +739,9 @@ class SequenceType(StructureType):
             yield tuple(map(decode_np_strings, line))
 
     def __iter__(self):
-        return self.iterdata()
+        it = self.iterdata()
+        next(it)
+        return it
 
     def __len__(self):
         return len(self.data)
