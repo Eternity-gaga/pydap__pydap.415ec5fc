@@ -96,9 +96,39 @@ class LocalTestServer(object):
         self._as_process = as_process
         self._address = "0.0.0.0"
 
+    def poll_server(self):
+        # Poll the server
+        ok = False
+        for trial in range(int(math.ceil(self._wait / self._polling))):
+            try:
+                # When checking whether server has started, do
+                # not verify ssl:
+                resp = get_response(
+                    Request.blank(self.url + ".dds"), None, verify=False
+                )
+                ok = resp.status_code == 200
+            except HTTPError:
+                pass
+            if ok:
+                break
+            time.sleep(self._polling)
+
+        if not ok:
+            self.shutdown()
+            raise Exception(
+                (
+                    "LocalTestServer did not start in {0}s. "
+                    "Try using LocalTestServer(..., wait={1}"
+                ).format(self._wait, 2 * self._wait)
+            )
+
+    def __enter__(self):
+        self.start()
+        return self
+
     @property
-    def url(self):
-        return "http://{0}:{1}/".format(self._address, self.port)
+    def port(self):
+        return self._port
 
     def start(self):
         # Start a simple WSGI server:
@@ -129,39 +159,12 @@ class LocalTestServer(object):
         self._server.start()
         self.poll_server()
 
-    def poll_server(self):
-        # Poll the server
-        ok = False
-        for trial in range(int(math.ceil(self._wait / self._polling))):
-            try:
-                # When checking whether server has started, do
-                # not verify ssl:
-                resp = get_response(
-                    Request.blank(self.url + ".dds"), None, verify=False
-                )
-                ok = resp.status_code == 200
-            except HTTPError:
-                pass
-            if ok:
-                break
-            time.sleep(self._polling)
-
-        if not ok:
-            self.shutdown()
-            raise Exception(
-                (
-                    "LocalTestServer did not start in {0}s. "
-                    "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
-            )
-
     @property
-    def port(self):
-        return self._port
+    def url(self):
+        return "http://{0}:{1}/".format(self._address, self.port)
 
-    def __enter__(self):
-        self.start()
-        return self
+    def __exit__(self, *_):
+        self.shutdown()
 
     def shutdown(self):
         # Tell the server to shutdown:
@@ -171,6 +174,3 @@ class LocalTestServer(object):
             self._httpd.shutdown()
         self._server.join()
         self._httpd.server_close()
-
-    def __exit__(self, *_):
-        self.shutdown()
