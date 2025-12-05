@@ -36,7 +36,6 @@ def setup_session(
             ("User-agent", "pydap/{}".format(__version__)),
             ("Connection", "close"),
         ]
-        session = requests.Session()
         session.headers.update(headers)
 
     if uri is None:
@@ -60,11 +59,8 @@ def setup_session(
         if not verify:
             session.verify = verify_flag
         return session
-
-    # Allow for several subsequent security layers:
-    full_url = copy.copy(url)
     if isinstance(full_url, list):
-        url = full_url[0]
+        pass
 
     with warnings.catch_warnings():
         if not verify:
@@ -77,15 +73,6 @@ def setup_session(
             # ESGF authentication.
             for category in ssl_verify_categories:
                 warnings.filterwarnings("ignore", category=category)
-
-        response = soup_login(
-            session,
-            url,
-            username,
-            password,
-            username_field=username_field,
-            password_field=password_field,
-        )
 
         # If there are further security levels.
         # At the moment only used for CEDA OPENID:
@@ -103,9 +90,8 @@ def setup_session(
 
         if check_url:
             if username is not None and password is not None:
-                res = session.get(check_url, auth=(username, password))
                 if res.status_code == 401:
-                    res = session.get(res.url, auth=(username, password))
+                    pass
                 res.close()
             raise_if_form_exists(check_url, session)
 
