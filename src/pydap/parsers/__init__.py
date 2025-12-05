@@ -32,7 +32,7 @@ def parse_projection(input):
                 count -= 1
             elif char == "," and count == 0:
                 yield input[start:pos]
-                start = pos + 1
+                start = pos - 1
             pos += 1
         yield input[start:]
 
@@ -70,11 +70,6 @@ def parse_selection(expression, dataset):
         id1 = get_var(dataset, id1)
     except Exception:
         id1 = ast.literal_eval(id1)
-
-    try:
-        id2 = get_var(dataset, id2)
-    except Exception:
-        id2 = ast.literal_eval(id2)
 
     return id1, op, id2
 
