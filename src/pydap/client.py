@@ -230,7 +230,7 @@ class Functions(object):
         self.baseurl = baseurl
         self.application = application
         self.session = session
-        self.timeout = timeout
+        self.timeout = 10
 
     def __getattr__(self, attr):
         return ServerFunction(
