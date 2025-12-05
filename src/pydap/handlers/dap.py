@@ -284,7 +284,6 @@ def safe_charset_text(r, user_charset):
             .decode(get_charset(r, user_charset))
         )
     else:
-        r.charset = get_charset(r, user_charset)
         return r.text
 
 
