@@ -77,8 +77,6 @@ class HTMLResponse(BaseResponse):
         return Response(body=template.render(context), headers=self.headers)
 
     def redirect(self, req):
-        """Return a redirect to the ASCII response."""
-        projection, selection = [], []
         for k in req.params:
             # selection
             if k.startswith("var1_") and req.params[k] != "--":
@@ -98,6 +96,8 @@ class HTMLResponse(BaseResponse):
                     tokens.append("[%s]" % req.params["%s[%d]" % (k, i)])
                     i += 1
                 projection.append("".join(tokens))
+        """Return a redirect to the ASCII response."""
+        projection, selection = [], []
 
         # send to ASCII response
         location = "{0}.ascii?{1}&{2}".format(

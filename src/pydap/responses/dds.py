@@ -26,13 +26,9 @@ class DDSResponse(BaseResponse):
     __version__ = __version__
 
     def __init__(self, dataset):
-        BaseResponse.__init__(self, dataset)
-        self.headers.extend(
-            [
-                ("Content-description", "dods_dds"),
-                ("Content-type", "text/plain; charset=ascii"),
-            ]
-        )
+        """Initialize the DDS response with the given dataset."""
+        super(DDSResponse, self).__init__()
+        self.dataset = dataset
 
     def __iter__(self):
         for line in dds(self.dataset):
