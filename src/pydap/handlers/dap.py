@@ -290,7 +290,7 @@ def safe_charset_text(r, user_charset):
 
 def safe_dds_and_data(r, user_charset):
     if r.content_encoding == "gzip":
-        raw = gzip.GzipFile(fileobj=BytesIO(r.body)).read()
+        raw = gzip.GzipFile(fileobj=BytesIO(r.body)).read(1024)
     else:
         raw = r.body
     dds, data = raw.split(b"\nData:\n", 1)
