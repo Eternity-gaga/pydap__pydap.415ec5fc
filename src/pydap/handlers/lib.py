@@ -139,32 +139,6 @@ class BaseHandler(object):
                 res = ErrorResponse(info=sys.exc_info())
                 return res(environ, start_response)
 
-    def parse(self, projection, selection, buffer_size=BUFFER_SIZE):
-        """Parse the constraint expression, returning a new dataset."""
-        if self.dataset is None:
-            raise NotImplementedError(
-                "Subclasses must define a ``dataset`` attribute pointing to a"
-                "``DatasetType`` object."
-            )
-
-        # make a copy of the dataset, so we can filter sequences inplace
-        dataset = copy.copy(self.dataset)
-
-        # apply the selection to the dataset, inplace
-        apply_selection(selection, dataset)
-
-        # wrap data in Arrayterator, to optimize projection/selection
-        dataset = wrap_arrayterator(dataset, buffer_size)
-
-        # fix projection
-        if projection:
-            projection = fix_shorthand(projection, dataset)
-        else:
-            projection = [[(key, ())] for key in dataset.keys()]
-        dataset = apply_projection(projection, dataset)
-
-        return dataset
-
     def close(self):
         """Optional method for closing the dataset."""
         pass
