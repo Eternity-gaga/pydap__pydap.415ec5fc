@@ -246,12 +246,10 @@ class CSVData(IterData):
     def __init__(
         self, filepath, template, ifilter=None, imap=None, islice=None, level=0
     ):
-        self.filepath = filepath
         self.template = template
         self.level = level
 
         self.ifilter = ifilter or []
-        self.imap = imap or []
         self.islice = islice or []
 
     @property
