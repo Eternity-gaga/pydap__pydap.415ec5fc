@@ -97,32 +97,39 @@ def _basetypegridtype(var, level=0):
 
 def build_attributes(attr, values, level=0):
     """Recursive function to build the DAS."""
-    # check for metadata
     if isinstance(values, dict):
-        yield "{indent}{attr} {{\n".format(indent=(level) * INDENT, attr=attr)
-        for k, v in values.items():
-            for line in build_attributes(k, v, level + 1):
+        # Handle nested attributes
+        yield "{indent}{attr} {{\n".format(indent=level * INDENT, attr=attr)
+        for key in sorted(values.keys()):
+            for line in build_attributes(key, values[key], level + 1):
                 yield line
-        yield "{indent}}}\n".format(indent=(level) * INDENT)
+        yield "{indent}}}\n".format(indent=level * INDENT)
     else:
-        # get type
-        type = get_type(values)
-
-        # encode values
-        if (
-            isinstance(values, str)
-            or not isinstance(values, Iterable)
-            or getattr(values, "shape", None) == ()
-        ):
-            values = [encode(values)]
-        else:
-            values = map(encode, values)
-
-        yield "{indent}{type} {attr} {values};\n".format(
-            indent=(level) * INDENT,
-            type=type,
-            attr=_quote(attr),
-            values=", ".join(values),
+        # Handle simple values and arrays
+        if not isinstance(values, Iterable) or isinstance(values, str):
+            values = [values]
+        
+        # Convert numpy arrays to lists
+        if hasattr(values, 'tolist'):
+            values = values.tolist()
+        
+        # Get the type of the values
+        attr_type = get_type(values)
+        
+        # Format the values
+        formatted_values = []
+        for value in values:
+            if isinstance(value, str):
+                formatted_values.append('"{0}"'.format(_quote(value)))
+            else:
+                formatted_values.append(str(value))
+        
+        # Yield the attribute line
+        yield "{indent}{attr} {type} {values};\n".format(
+            indent=level * INDENT,
+            attr=attr,
+            type=attr_type,
+            values=" ".join(formatted_values)
         )
 
 
