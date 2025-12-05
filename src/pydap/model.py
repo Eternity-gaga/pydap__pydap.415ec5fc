@@ -359,7 +359,12 @@ class BaseType(DapType):
 
     def iterdata(self):
         """This method was added to mimic new SequenceType method."""
-        return iter(self)
+        if self._is_string_dtype:
+            for item in self.data:
+                yield np.vectorize(decode_np_strings)(item)
+        else:
+            for item in self.data:
+                yield item
 
     def __array__(self):
         return self._get_data_index()
