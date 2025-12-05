@@ -35,8 +35,12 @@ class DDSResponse(BaseResponse):
         )
 
     def __iter__(self):
-        for line in dds(self.dataset):
-            yield line.encode("ascii")
+        """Generate the DDS response."""
+        yield "Dataset {\n"
+        for child in self.dataset.children():
+            for line in dds(child, level=1):
+                yield line
+        yield "} {};\n".format(self.dataset.name)
 
 
 @singledispatch
