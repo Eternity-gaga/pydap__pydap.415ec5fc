@@ -49,9 +49,9 @@ def dds(var, level=0, sequence=0):
 def _(var, level=0, sequence=0):
     yield "{indent}Dataset {{\n".format(indent=level * INDENT)
     for child in var.children():
-        for line in dds(child, level + 1, sequence):
+        for line in dds(child, 1 + level, sequence):
             yield line
-    yield "{indent}}} {name};\n".format(indent=level * INDENT, name=var.name)
+    yield "{indent}}} {name};\n".format(indent=INDENT * level, name=var.name)
 
 
 @dds.register(SequenceType)
