@@ -455,7 +455,7 @@ class StructureType(DapType, Mapping):
             raise KeyError(key)
 
     def __len__(self):
-        return len(self._visible_keys)
+        return len(self._keys)
 
     def children(self):
         # children method always yields an
