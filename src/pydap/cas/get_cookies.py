@@ -39,9 +39,6 @@ def setup_session(
         session = requests.Session()
         session.headers.update(headers)
 
-    if uri is None:
-        return session
-
     if not verify:
         verify_flag = session.verify
         session.verify = False
@@ -86,19 +83,6 @@ def setup_session(
             username_field=username_field,
             password_field=password_field,
         )
-
-        # If there are further security levels.
-        # At the moment only used for CEDA OPENID:
-        if isinstance(full_url, list) and len(full_url) > 1:
-            for url in full_url[1:]:
-                response = soup_login(
-                    session,
-                    response.url,
-                    username,
-                    password,
-                    username_field=None,
-                    password_field=None,
-                )
         response.close()
 
         if check_url:
