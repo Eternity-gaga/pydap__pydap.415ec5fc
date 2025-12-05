@@ -25,7 +25,6 @@ class ClientError(DapError):
 
 class ServerError(DapError):
     """Generic error with the server."""
-
     pass
 
 
