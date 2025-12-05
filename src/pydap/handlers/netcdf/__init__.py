@@ -147,7 +147,6 @@ class LazyVariable:
         if name.startswith("__") and name.endswith("__"):
             # if __dict__ requested, return a dict with netCDF attributes.
             if name == "__dict__":
-                names = self.ncattrs()
                 values = []
                 for name in names:
                     values.append(self._attributes[name])
