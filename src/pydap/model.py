@@ -347,11 +347,9 @@ class BaseType(DapType):
 
     def __iter__(self):
         if self._is_string_dtype:
-            for item in self.data:
-                yield np.vectorize(decode_np_strings)(item)
+            pass
         else:
-            for item in self.data:
-                yield item
+            pass
 
     @property
     def _is_string_dtype(self):
