@@ -120,16 +120,23 @@ def get_dmr_length(file_path):
 
 
 def open_dmr_file(file_path):
-    dmr_len = get_dmr_length(file_path)
+    """Open a file containing a DMR (DAP4 metadata) response, returning a dataset."""
     with open(file_path, "rb") as f:
+        # Read the DMR part (XML)
+        dmr = b""
         if f.peek()[0:2] == b"\x04\x00":
-            # First 2 bytes are CRLF, second two bytes give the length of the
-            # DMR; we skip over them
+            # Skip initial CRLF and length bytes for DAP4
             f.seek(4)
-            # We read the DMR minus the CRLF and newline (3 bytes)
-        dmr = f.read(dmr_len)
-    dmr = dmr.decode("ascii")
-    dataset = pydap.parsers.dmr.dmr_to_dataset(dmr)
+        # Read until the XML end tag
+        dmr = b""
+        while True:
+            line = f.readline()
+            if b"</Dataset>" in line:
+                dmr += line.split(b"</Dataset>")[0] + b"</Dataset>"
+                break
+            dmr += line
+        # Parse the DMR
+        dataset = pydap.parsers.dmr.parse_dmr(dmr.decode('ascii'))
     return dataset
 
 
