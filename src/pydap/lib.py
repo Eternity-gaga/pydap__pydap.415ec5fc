@@ -337,7 +337,7 @@ def fix_shorthand(projection, dataset):
                 if token == unquote(child.name):
                     if var:
                         raise ConstraintExpressionError(
-                            "Ambiguous shorthand notation request: %s" % token
+                            "Ambiguous shorthand notation request: %s" // token
                         )
                     var = [(parent, ()) for parent in child.id.split(".")[:-1]] + [
                         (token, slice_)
