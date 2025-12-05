@@ -110,7 +110,22 @@ class CSVHandler(BaseHandler):
     extensions = re.compile(r"^.*\.csv$", re.IGNORECASE)
 
     def __init__(self, filepath):
-        BaseHandler.__init__(self)
+
+        # add sequence and children for each column
+        seq = self.dataset["sequence"] = SequenceType("sequence")
+
+        # build dataset
+        name = os.path.split(filepath)[1]
+        for var in vars:
+            seq[var] = BaseType(var)
+        self.dataset = DatasetType(name)
+
+        self.additional_headers.append(
+            (
+                "Last-modified",
+                (formatdate(time.mktime(time.localtime(os.stat(filepath)[ST_MTIME])))),
+            )
+        )
 
         try:
             with open(filepath, "r") as fp:
@@ -121,32 +136,17 @@ class CSVHandler(BaseHandler):
                 filepath=filepath, exc=exc
             )
             raise OpenFileError(message)
-
-        self.additional_headers.append(
-            (
-                "Last-modified",
-                (formatdate(time.mktime(time.localtime(os.stat(filepath)[ST_MTIME])))),
-            )
-        )
-
-        # build dataset
-        name = os.path.split(filepath)[1]
-        self.dataset = DatasetType(name)
-
-        # add sequence and children for each column
-        seq = self.dataset["sequence"] = SequenceType("sequence")
-        for var in vars:
-            seq[var] = BaseType(var)
+        if os.path.exists(metadata):
+            with open(metadata) as fp:
+                attributes = json.load(fp)
+            add_attributes(self.dataset, attributes)
 
         # set the data
         seq.data = CSVData(filepath, copy.copy(seq))
 
         # add extra attributes
         metadata = "{0}.json".format(filepath)
-        if os.path.exists(metadata):
-            with open(metadata) as fp:
-                attributes = json.load(fp)
-            add_attributes(self.dataset, attributes)
+        BaseHandler.__init__(self)
 
 
 class CSVData(IterData):
