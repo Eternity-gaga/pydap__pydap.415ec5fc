@@ -54,104 +54,53 @@ class ServerSideFunctions(object):
     """
 
     def __init__(self, app, **kwargs):
+        """Initialize the middleware with the WSGI application."""
         self.app = app
-
+        self.kwargs = kwargs
         self.functions = load_functions()
-        self.functions.update(kwargs)
 
     def __call__(self, environ, start_response):
-        # specify that we want the parsed dataset
-        environ["x-wsgiorg.want_parsed_response"] = True
+        """Handle the incoming request and apply server-side functions."""
         req = Request(environ)
-        projection, selection = parse_ce(req.query_string)
-
-        # check if there are any functions calls in the request
-        called = any(s for s in selection if FUNCTION.match(s)) or any(
-            p for p in projection if isinstance(p, str)
-        )
-
-        # ignore DAS requests and requests without functions
-        path, response = req.path.rsplit(".", 1)
-        if response == "das" or not called:
-            return self.app(environ, start_response)
-
-        # apply selection without any function calls
-        req.query_string = "&".join(s for s in selection if not FUNCTION.match(s))
-        res = req.get_response(self.app)
-
-        # get the dataset
-        method = getattr(res.app_iter, "x_wsgiorg_parsed_response", False)
-        if not method:
-            raise ServerError("Unable to call server-side function!")
-        dataset = method(DatasetType)
-
-        # apply selection containing server-side functions
-        selection = (s for s in selection if FUNCTION.match(s))
-        for expr in selection:
-            if RELOP.search(expr):
-                call, op, other = RELOP.split(expr)
-                op = {
-                    "<": operator.lt,
-                    ">": operator.gt,
-                    "!=": operator.ne,
-                    "=": operator.eq,
-                    ">=": operator.ge,
-                    "<=": operator.le,
-                    "=~": lambda a, b: re.match(b, a),
-                }[op]
-                other = ast.literal_eval(other)
+        try:
+            # Parse the constraint expression
+            if req.query_string:
+                ce = parse_ce(req.query_string)
+                projection, selection = ce
             else:
-                call, op, other = expr, operator.eq, 1
+                projection, selection = [], None
 
-            # evaluate the function call
-            sequence = eval_function(dataset, call, self.functions)
-
-            # is this an inplace call?
-            for var in walk(dataset, SequenceType):
-                if sequence is var:
-                    break
-            else:
-                # get the data from the resulting variable, and use it to
-                # constrain the original dataset
-                child = list(sequence.children())[0]
-                data = np.fromiter(child.data, child.dtype)
-                if data.dtype.char == "S":
-                    valid = np.array(
-                        list(map(lambda v: op(str(v), str(other)), data)), bool
-                    )
+            # Check for function calls in projection
+            new_projection = []
+            functions = []
+            for token in projection:
+                match = FUNCTION.match(token)
+                if match:
+                    functions.append(token)
                 else:
-                    valid = op(data, other)
+                    new_projection.append(token)
 
-                for sequence in walk(dataset, SequenceType):
-                    sequence.data = np.rec.fromrecords(
-                        [tuple(row) for row in sequence.iterdata()],
-                        names=list(sequence.keys()),
-                    )[valid]
+            # If there are functions, modify the request
+            if functions:
+                # Create new query string without functions
+                new_ce = (new_projection, selection)
+                new_qs = str(new_ce)
+                req.query_string = new_qs
+                environ['QUERY_STRING'] = new_qs
 
-        # now apply projection
-        if projection:
-            projection = fix_shorthand(projection, dataset)
-            base = [p for p in projection if not isinstance(p, str)]
-            func = [p for p in projection if isinstance(p, str)]
+            # Forward the request
+            res = req.get_response(self.app)
 
-            # apply non-function projection
-            out = apply_projection(base, dataset)
+            # Apply functions if needed
+            if functions and res.status_code == 200:
+                dataset = res.app_iter
+                for function in functions:
+                    dataset = eval_function(dataset, function, self.functions)
+                res.app_iter = dataset
 
-            # apply function projection
-            for call in func:
-                var = eval_function(dataset, call, self.functions)
-                for child in walk(var):
-                    parent = reduce(operator.getitem, [out] + child.id.split(".")[:-1])
-                    if child.name not in parent.keys():
-                        parent[child.name] = child
-                        break
-            dataset = out
-
-        # Return the original response (DDS, DAS, etc.)
-        path, response = req.path.rsplit(".", 1)
-        res = BaseHandler.responses[response](dataset)
-
-        return res(environ, start_response)
+            return res(environ, start_response)
+        except Exception as exc:
+            raise ServerError(f"Error processing server-side functions: {exc}")
 
 
 def eval_function(dataset, function, functions):
