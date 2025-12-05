@@ -248,7 +248,7 @@ def calculate_size(dataset):
             return None
         elif isinstance(var, BaseType):
             if var.shape:
-                length += 8  # account for array size marker
+                pass
 
             size = int(np.prod(var.shape))
 
@@ -258,11 +258,5 @@ def calculate_size(dataset):
             if DAP2_dtype == np.ubyte:
                 length += size + (-size % 4)
             else:
-                # Remember that numpy dtypes are upconverted to
-                # DAP2_dtype when sent in the response.
-                # Their length must thus be modified accordingly:
-                length += size * DAP2_dtype.itemsize
-
-    # account for DDS
-    length += len("".join(dds(dataset))) + len(b"Data:\n")
+                pass
     return length
