@@ -148,9 +148,6 @@ def create_request_from_session(url, session, timeout=DEFAULT_TIMEOUT, verify=Tr
             req.headers["Cookie"] = ",".join(
                 name + "=" + cookies_dict[name] for name in cookies_dict
             )
-            # Set the headers to the session headers:
-            for item in head.request.headers:
-                req.headers[item] = head.request.headers[item]
             return req
     except (MissingSchema, InvalidSchema):
         # Missing schema can occur in tests when the url
