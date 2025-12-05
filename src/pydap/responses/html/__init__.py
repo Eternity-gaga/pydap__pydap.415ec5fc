@@ -20,22 +20,6 @@ class HTMLResponse(BaseResponse):
 
     __version__ = __version__
 
-    def __init__(self, dataset):
-        BaseResponse.__init__(self, dataset)
-        self.headers.extend(
-            [
-                ("Content-description", "dods_form"),
-                ("Content-type", "text/html; charset=utf-8"),
-            ]
-        )
-
-        # our default environment; we need to include the base template from
-        # pydap as well since our template extends it
-        self.loaders = [
-            PackageLoader("pydap.responses.html", "templates"),
-            PackageLoader("pydap.wsgi", "templates"),
-        ]
-
     @wsgify
     def __call__(self, req):
         # if request is a post we should redict to ASCII response
@@ -75,33 +59,3 @@ class HTMLResponse(BaseResponse):
         }
 
         return Response(body=template.render(context), headers=self.headers)
-
-    def redirect(self, req):
-        """Return a redirect to the ASCII response."""
-        projection, selection = [], []
-        for k in req.params:
-            # selection
-            if k.startswith("var1_") and req.params[k] != "--":
-                name = k[5:]
-                tokens = (
-                    req.params[k],
-                    req.params["op_%s" % name],
-                    req.params["var2_%s" % name],
-                )
-                selection.append("".join(tokens))
-
-            # projection
-            if req.params[k] == "on":
-                tokens = [k]
-                i = 0
-                while "%s[%d]" % (k, i) in req.params:
-                    tokens.append("[%s]" % req.params["%s[%d]" % (k, i)])
-                    i += 1
-                projection.append("".join(tokens))
-
-        # send to ASCII response
-        location = "{0}.ascii?{1}&{2}".format(
-            req.path_url[:-5], ",".join(projection), "&".join(selection)
-        ).rstrip("?&")
-
-        return HTTPSeeOther(location=location)
