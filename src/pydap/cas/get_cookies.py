@@ -145,14 +145,34 @@ def soup_login(
     login_form = soup.select("form")[0]
 
     def get_to_url(current_url, to_url):
-        spl_current = urlparse(current_url)
-        spl_to = urlparse(to_url)
-        for val1, val2 in zip(spl_to, spl_current):
-            if val1 == " ":
-                comb = [val2]
-            else:
-                comb = [val1]
-        return urlunparse(comb)
+        """Combine current URL with form action URL to create complete submission URL"""
+        if not to_url:
+            return current_url
+        
+        parsed_current = urlparse(current_url)
+    
+        # If to_url is already absolute
+        if to_url.startswith(('http://', 'https://')):
+            return to_url
+        
+        # Handle relative URLs
+        if to_url.startswith('/'):
+            # Root-relative URL
+            return urlunparse((
+                parsed_current.scheme,
+                parsed_current.netloc,
+                to_url,
+                '', '', ''
+            ))
+        else:
+            # Path-relative URL
+            path = parsed_current.path.rsplit('/', 1)[0] + '/' + to_url
+            return urlunparse((
+                parsed_current.scheme,
+                parsed_current.netloc,
+                path,
+                '', '', ''
+            ))
 
     to_url = get_to_url(resp.url, login_form.get("action"))
 
