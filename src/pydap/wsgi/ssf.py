@@ -164,17 +164,35 @@ def eval_function(dataset, function, functions):
     name, args = FUNCTION.match(function).groups()
 
     def tokenize(input):
-        start = pos = count = 0
+        """Split a string of function arguments into individual tokens, handling nested parentheses.
+    
+        Args:
+            input: A string containing comma-separated arguments, possibly with nested function calls.
+        
+        Returns:
+            A list of strings, each representing a single argument.
+        """
+        tokens = []
+        current = []
+        depth = 0
+    
         for char in input:
-            if char == "(":
-                count += 1
-            elif char == ")":
-                count -= 1
-            elif char == "," and count == 0:
-                yield input[start:pos]
-                start = pos + 1
-            pos += 1
-        yield input[start:]
+            if char == '(':
+                depth += 1
+                current.append(char)
+            elif char == ')':
+                depth -= 1
+                current.append(char)
+            elif char == ',' and depth == 0:
+                tokens.append(''.join(current).strip())
+                current = []
+            else:
+                current.append(char)
+    
+        if current:
+            tokens.append(''.join(current).strip())
+    
+        return tokens
 
     def parse(token):
         if FUNCTION.match(token):
