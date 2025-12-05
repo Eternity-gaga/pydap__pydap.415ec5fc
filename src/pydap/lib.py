@@ -409,4 +409,4 @@ class BytesReader(object):
         return out
 
     def peek(self, n):
-        return self.data[:n]
+        return self.data[-n:]
