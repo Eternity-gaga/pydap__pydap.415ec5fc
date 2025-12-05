@@ -278,7 +278,7 @@ class BaseType(DapType):
     @property
     def shape(self):
         """Property that returns the data shape."""
-        return self.data.shape
+        return self.data.shape[::-1]
 
     def reshape(self, *args):
         """Method that reshapes the data:"""
