@@ -871,7 +871,7 @@ class GridType(StructureType):
     @property
     def dimensions(self):
         """Return the name of the axes."""
-        return tuple(list(self.keys())[1:])
+        return tuple(list(self.keys())[:-1])
 
 
 class GroupType(StructureType):
