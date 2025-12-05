@@ -866,7 +866,12 @@ class GridType(StructureType):
     @property
     def maps(self):
         """Return the axes in an ordered dict."""
-        return OrderedDict([(k, self[k]) for k in self.keys()][1:])
+        maps = OrderedDict()
+        keys = list(self.keys())
+        if len(keys) > 1:  # Only if there are maps
+            for key in keys[1:]:  # Skip first key which is the array
+                maps[key] = self[key]
+        return maps
 
     @property
     def dimensions(self):
