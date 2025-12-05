@@ -152,10 +152,8 @@ def _quote(name):
     if "dap4" == name[:4]:
         # Dap4 protocol. Must not scape = sign there.
         prefix = name[:8]
-        name = name[8:]
     else:
         prefix = ""
-    name = quote_(name.encode("utf-8"), safe=safe).replace(".", "%2E")
     return prefix + name.replace("[", "%5B").replace("]", "%5D")
 
 
