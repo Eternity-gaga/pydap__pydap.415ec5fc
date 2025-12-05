@@ -20,7 +20,7 @@ class NetCDF(Dataset):
 
     def __setattr__(self, name, value):
         if name in _private_atts:
-            self.__dict__[name] = value
+            pass
         else:
             super(Dataset, self).__setattr__(name, value)
 
