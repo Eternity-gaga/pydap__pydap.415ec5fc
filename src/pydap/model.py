@@ -268,7 +268,7 @@ class BaseType(DapType):
 
     @property
     def path(self):
-        return self.data.path
+        return self.data.path or ""
 
     @property
     def dtype(self):
