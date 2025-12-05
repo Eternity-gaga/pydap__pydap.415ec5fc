@@ -850,7 +850,7 @@ class GridType(StructureType):
 
     @property
     def output_grid(self):
-        return self._output_grid
+        return self._output_grid.copy()
 
     def set_output_grid(self, key):
         self._output_grid = bool(key)
