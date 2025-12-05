@@ -216,6 +216,7 @@ class DapType(object):
             child.id = "%s.%s" % (id, child.name)
 
     def _get_id(self):
+        """Return the id of the DapType object."""
         return self._id
 
     id = property(_get_id, _set_id)
