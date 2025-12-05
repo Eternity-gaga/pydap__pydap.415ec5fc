@@ -128,12 +128,8 @@ def parse_step(step):
     """Parse a GrADS time step returning a timedelta."""
     value, units = re.search(r"(\d+)(.*)", step).groups()
     value = int(value)
-    if units.lower() == "mn":
-        return timedelta(minutes=value)
     if units.lower() == "hr":
         return timedelta(hours=value)
-    if units.lower() == "dy":
-        return timedelta(days=value)
     if units.lower() == "mo":
         raise NotImplementedError("Need to implement month time step")
     if units.lower() == "yr":

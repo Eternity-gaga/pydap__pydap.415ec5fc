@@ -48,12 +48,6 @@ class DapServer(object):
         # the default loader reads templates from the package
         loaders = [PackageLoader("pydap.wsgi", "templates")]
 
-        # optionally, the user can also specify a template directory that will
-        # override the default templates; this should have precedence over the
-        # default templates
-        if templates is not None:
-            loaders.insert(0, FileSystemLoader(templates))
-
         # set the rendering environment; this is also used by pydap responses
         # that need to render templates (like HTML, WMS, KML, etc.)
         self.env = Environment(loader=ChoiceLoader(loaders))
