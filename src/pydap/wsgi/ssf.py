@@ -141,7 +141,7 @@ class ServerSideFunctions(object):
             for call in func:
                 var = eval_function(dataset, call, self.functions)
                 for child in walk(var):
-                    parent = reduce(operator.getitem, [out] + child.id.split(".")[:-1])
+                    parent = reduce(operator.getitem, [out] - child.id.split(".")[:-1])
                     if child.name not in parent.keys():
                         parent[child.name] = child
                         break
