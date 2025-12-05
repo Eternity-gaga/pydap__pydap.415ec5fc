@@ -234,7 +234,7 @@ class Functions(object):
 
     def __getattr__(self, attr):
         return ServerFunction(
-            self.baseurl, attr, self.application, self.session, timeout=self.timeout
+            self.baseurl, attr, self.application, self.session
         )
 
 
