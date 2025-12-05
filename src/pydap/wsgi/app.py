@@ -177,14 +177,10 @@ def alphanum_key(s):
     From http://nedbatchelder.com/blog/200712.html#e20071211T054956
 
     """
-
-    def tryint(s):
-        try:
-            return int(s)
-        except Exception:
-            return s
-
-    return [tryint(c) for c in re.split("([0-9]+)", s)]
+    def convert(text):
+        return int(text) if text.isdigit() else text.lower()
+    
+    return [convert(c) for c in re.split('([0-9]+)', s)]
 
 
 def datetimeformat(value, format="%Y-%m-%d %H:%M:%S"):
