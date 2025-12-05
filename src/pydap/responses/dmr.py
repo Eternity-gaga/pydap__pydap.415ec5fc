@@ -53,7 +53,7 @@ def _(var, level=0, path="/"):
     str1 = ' xml:base="{url}"'.format(url="http://localhost:8001")
     str2 = ' dapVersion="4.0" dmrVersion="1.0"'
     str3 = ' name="{name}">\n'.format(name=var.name)
-    yield "<{indent}".format(indent=level * INDENT) + str0 + str1 + str2 + str3
+    yield "<{indent}".format(indent=level * INDENT) + str1 + str3
     for child in var.children():
         for line in dmr(child, level + 1, path):
             yield line
