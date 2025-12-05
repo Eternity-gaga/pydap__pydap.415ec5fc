@@ -27,21 +27,10 @@ RELOP = re.compile(r"(<=|<|>=|>|=~|=|!=)")
 
 def load_functions():
     """Load all available functions from the system, returning a dictionary."""
-    # Relative import of functions:
-    package = "pydap"
-    entry_points = "pydap.function"
-    base_dict = dict(
-        load_from_entry_point_relative(r, package)
-        for r in iter_entry_points(entry_points)
-        if r.module_name.startswith(package)
-    )
-    opts_dict = dict(
-        (r.name, r.load())
-        for r in iter_entry_points(entry_points)
-        if not r.module_name.startswith(package)
-    )
-    base_dict.update(opts_dict)
-    return base_dict
+    functions = {}
+    for entry_point in iter_entry_points('pydap.function'):
+        functions[entry_point.name] = entry_point.load()
+    return functions
 
 
 class ServerSideFunctions(object):
