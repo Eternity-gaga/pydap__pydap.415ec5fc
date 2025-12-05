@@ -67,7 +67,14 @@ def _structuretype(var):
 
 @dmr.register(SequenceType)
 def _sequencetype(var, level=0, sequence=0):
-    pass
+    """TODO: Implement this function"""
+    yield '{indent}<Sequence name="{name}">\n'.format(
+        indent=level * INDENT, name=var.name
+    )
+    for child in var.children():
+        for line in dmr(child, level + 1):
+            yield line
+    yield "{indent}</Sequence>\n".format(indent=level * INDENT)
 
 
 @dmr.register(GroupType)
