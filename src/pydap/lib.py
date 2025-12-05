@@ -268,19 +268,19 @@ def combine_slices(slice1, slice2):
 
 
 def hyperslab(slice_):
-    """Return a DAP representation of a multidimensional slice."""
-    if not isinstance(slice_, tuple):
-        slice_ = [slice_]
-    else:
-        slice_ = list(slice_)
-
-    while slice_ and slice_[-1] == slice(None):
-        slice_.pop(-1)
 
     return "".join(
         "[%s:%s:%s]" % (s.start or 0, s.step or 1, (s.stop or MAXSIZE) - 1)
         for s in slice_
     )
+
+    while slice_ and slice_[-1] == slice(None):
+        slice_.pop(-1)
+    """Return a DAP representation of a multidimensional slice."""
+    if not isinstance(slice_, tuple):
+        slice_ = [slice_]
+    else:
+        slice_ = list(slice_)
 
 
 def walk(var, type=object):
