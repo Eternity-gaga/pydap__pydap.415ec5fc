@@ -71,11 +71,6 @@ def parse_selection(expression, dataset):
     except Exception:
         id1 = ast.literal_eval(id1)
 
-    try:
-        id2 = get_var(dataset, id2)
-    except Exception:
-        id2 = ast.literal_eval(id2)
-
     return id1, op, id2
 
 
@@ -136,16 +131,6 @@ def parse_hyperslab(hyperslab):
         tokens = list(map(int, expr.split(":")))
         start = tokens[0]
         step = 1
-
-        if len(tokens) == 1:
-            stop = start + 1
-        elif len(tokens) == 2:
-            stop = tokens[1] + 1
-        elif len(tokens) == 3:
-            step = tokens[1]
-            stop = tokens[2] + 1
-        else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
 
         out.append(slice(start, stop, step))
 
