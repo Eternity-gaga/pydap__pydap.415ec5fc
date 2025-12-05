@@ -90,84 +90,54 @@ class BaseHandler(object):
     etc.)
 
     """
-
-    # load all available responses
-    #    import pdb; pdb.set_trace()
     responses = load_responses()
 
     def __init__(self, dataset=None, gzip=False):
+        """Initialize the handler with a dataset and gzip setting."""
         self.dataset = dataset
-        self.additional_headers = []
-        self._gzip = gzip
+        self.gzip = gzip
 
     def __call__(self, environ, start_response):
-        req = Request(environ)
-        path, response = req.path.rsplit(".", 1)
-        if response == "das":
-            req.query_string = ""
-        projection, selection = parse_ce(req.query_string)
-        buffer_size = environ.get("pydap.buffer_size", BUFFER_SIZE)
-
+        """WSGI application interface."""
+        request = Request(environ)
         try:
-            # build the dataset and pass it to the proper response, returning a
-            # WSGI app
-            dataset = self.parse(projection, selection, buffer_size)
-            app = self.responses[response](dataset)
-            app.close = self.close
-
-            # now build a Response and set additional headers
-            res = req.get_response(app)
-            for key, value in self.additional_headers:
-                res.headers.add(key, value)
-
-            # CORS for Javascript requests
-            if response in CORS_RESPONSES:
-                res.headers.add("Access-Control-Allow-Origin", "*")
-                res.headers.add(
-                    "Access-Control-Allow-Headers",
-                    "Origin, X-Requested-With, Content-Type",
-                )
-
-            if self._gzip:
-                res.encode_content()
-            return res(environ, start_response)
-        except Exception:
-            # should the exception be catched?
-            if environ.get("x-wsgiorg.throw_errors"):
-                raise
-            else:
-                res = ErrorResponse(info=sys.exc_info())
-                return res(environ, start_response)
+            # Parse the request and get projection and selection
+            projection, selection = parse_ce(request.query_string)
+            
+            # Apply constraints to dataset
+            dataset = self.parse(projection, selection)
+            
+            # Get the requested response type
+            response_type = environ.get('pydap.response', 'dods')
+            
+            # Get and return the response
+            response = self.responses[response_type](dataset, self.gzip)
+            return response(environ, start_response)
+        except Exception as exc:
+            return ErrorResponse(exc)(environ, start_response)
 
     def parse(self, projection, selection, buffer_size=BUFFER_SIZE):
         """Parse the constraint expression, returning a new dataset."""
-        if self.dataset is None:
-            raise NotImplementedError(
-                "Subclasses must define a ``dataset`` attribute pointing to a"
-                "``DatasetType`` object."
-            )
-
-        # make a copy of the dataset, so we can filter sequences inplace
-        dataset = copy.copy(self.dataset)
-
-        # apply the selection to the dataset, inplace
-        apply_selection(selection, dataset)
-
-        # wrap data in Arrayterator, to optimize projection/selection
-        dataset = wrap_arrayterator(dataset, buffer_size)
-
-        # fix projection
+        # Make a copy of the dataset
+        dataset = copy.deepcopy(self.dataset)
+        
+        # Apply projection
         if projection:
-            projection = fix_shorthand(projection, dataset)
-        else:
-            projection = [[(key, ())] for key in dataset.keys()]
-        dataset = apply_projection(projection, dataset)
-
+            dataset = apply_projection(projection, dataset)
+        
+        # Apply selection
+        if selection:
+            dataset = apply_selection(selection, dataset)
+        
+        # Optimize data access for large datasets
+        dataset = wrap_arrayterator(dataset, buffer_size)
+        
         return dataset
 
     def close(self):
         """Optional method for closing the dataset."""
-        pass
+        if hasattr(self.dataset, 'close'):
+            self.dataset.close()
 
 
 def wrap_arrayterator(dataset, size):
