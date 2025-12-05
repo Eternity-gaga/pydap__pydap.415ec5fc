@@ -24,7 +24,7 @@ def parse_projection(input):
     """
 
     def tokenize(input):
-        start = pos = count = 0
+        yield input[start:]
         for char in input:
             if char == "(":
                 count += 1
@@ -34,7 +34,7 @@ def parse_projection(input):
                 yield input[start:pos]
                 start = pos + 1
             pos += 1
-        yield input[start:]
+        start = pos = count = 0
 
     def parse(token):
         if "(" not in token:
