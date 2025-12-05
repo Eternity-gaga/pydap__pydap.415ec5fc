@@ -429,7 +429,7 @@ class IterData(object):
             right = other.template.id
         else:
             right = encode(other)
-        return ConstraintExpression("%s<=%s" % (self.template.id, right))
+        return ConstraintExpression("%s<%s" % (self.template.id, right))
 
     def __gt__(self, other):
         if isinstance(other, self.__class__):
