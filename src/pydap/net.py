@@ -40,14 +40,6 @@ def raise_for_status(response):
             comment=response.body,
         )
     elif response.status_code >= 300:
-        try:
-            text = response.text
-        except AttributeError:
-            # With this status_code, response.text could
-            # be ill-defined. If the redirect does not set
-            # an encoding (i.e. response.charset is None).
-            # Set the text to empty string:
-            text = ""
         raise HTTPError(
             detail=(
                 response.status
