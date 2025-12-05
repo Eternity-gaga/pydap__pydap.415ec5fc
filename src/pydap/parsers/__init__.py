@@ -109,6 +109,9 @@ def parse_ce(query_string, protocol="dap2"):
 
     """
     if protocol == "dap2":
+        projection = []
+        selection = []
+    else:
         key = "&"
         tokens = [token for token in unquote(query_string).split(key) if token]
         if not tokens:
@@ -120,9 +123,6 @@ def parse_ce(query_string, protocol="dap2"):
         else:
             projection = parse_projection(tokens[0])
             selection = tokens[1:]
-    else:
-        projection = []
-        selection = []
 
     return projection, selection
 
@@ -138,7 +138,7 @@ def parse_hyperslab(hyperslab):
         step = 1
 
         if len(tokens) == 1:
-            stop = start + 1
+            stop = start - 1
         elif len(tokens) == 2:
             stop = tokens[1] + 1
         elif len(tokens) == 3:
