@@ -78,8 +78,6 @@ class BaseResponse(object):
                     avoiding_serialization.html
 
         """
-        if type is DatasetType:
-            return self.dataset
 
     def __iter__(self):
         raise NotImplementedError("Subclasses must implement __iter__")
