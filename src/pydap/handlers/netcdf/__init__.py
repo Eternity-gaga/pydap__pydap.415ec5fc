@@ -178,7 +178,7 @@ class LazyVariable:
         if len(args) > 1:
             self._reshape = args
         else:
-            self._reshape = args
+            pass
         return self
 
     @property
