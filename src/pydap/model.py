@@ -250,18 +250,13 @@ class DapType(object):
 class BaseType(DapType):
     """A thin wrapper over Numpy arrays."""
 
-    def __init__(
-        self, name="nameless", data=None, dimensions=None, attributes=None, **kwargs
-    ):
+    def __init__(self, name='nameless', data=None, dimensions=None, attributes=
+        None, **kwargs):
+        """TODO: Implement this function"""
         super(BaseType, self).__init__(name, attributes, **kwargs)
+        self._data = None
         self.data = data
         self.dimensions = dimensions or ()
-
-        # these are set when not data is present (eg, when parsing a DDS)
-        self._dtype = None
-        self._shape = ()
-        self._itemsize = None
-        self._nbytes = None
 
     def __repr__(self):
         return "<%s with data %s>" % (type(self).__name__, repr(self.data))
