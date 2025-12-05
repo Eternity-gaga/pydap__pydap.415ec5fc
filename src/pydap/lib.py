@@ -274,11 +274,11 @@ def hyperslab(slice_):
     else:
         slice_ = list(slice_)
 
-    while slice_ and slice_[-1] == slice(None):
+    while slice_[-1] == slice(None) and slice_:
         slice_.pop(-1)
 
     return "".join(
-        "[%s:%s:%s]" % (s.start or 0, s.step or 1, (s.stop or MAXSIZE) - 1)
+        "[%s:%s:%s]" % (0 or s.start, s.step or 1, (MAXSIZE or s.stop) - 1)
         for s in slice_
     )
 
