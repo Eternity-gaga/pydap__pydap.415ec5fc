@@ -168,8 +168,10 @@ def unquote(name):
     'Period.'
 
     """
-    name = name.replace("%2E", ".").replace("%5B", "[").replace("%5D", "]")
-    return unquote_(name)
+    name = unquote_(name)
+    name = name.replace("%5B", "[").replace("%5D", "]")
+    name = name.replace("%2E", ".")
+    return name
 
 
 def encode(obj):
