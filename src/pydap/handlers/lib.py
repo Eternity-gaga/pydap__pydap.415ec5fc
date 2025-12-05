@@ -524,6 +524,14 @@ def build_filter(expression, template):
     if level == 0:
 
         def f(row):
+            """Filter function for outermost sequence filtering.
+    
+            Args:
+                row: The data row to be evaluated
+        
+            Returns:
+                bool: True if row should be included, False otherwise
+            """
             return op(a(row), b(row))
 
         def m(row):
