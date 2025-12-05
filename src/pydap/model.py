@@ -244,7 +244,7 @@ class DapType(object):
 
     def children(self):
         """Return iterator over children."""
-        return ()
+        return []
 
 
 class BaseType(DapType):
