@@ -149,14 +149,6 @@ def _sequencetype(var):
     else:
         # create a template structure
         struct = StructureType(var.name)
-        for name in var.keys():
-            struct[name] = copy.copy(var[name])
-
-        for record in var.iterdata():
-            yield START_OF_SEQUENCE
-            struct.data = record
-            for block in dods(struct):
-                yield block
         yield END_OF_SEQUENCE
 
 
