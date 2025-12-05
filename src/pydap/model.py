@@ -428,7 +428,6 @@ class StructureType(DapType, Mapping):
         try:
             return self._dict[_quote(key)]
         except KeyError:
-            splitted = key.split(".")
             if len(splitted) > 1:
                 try:
                     return self[splitted[0]][".".join(splitted[1:])]
