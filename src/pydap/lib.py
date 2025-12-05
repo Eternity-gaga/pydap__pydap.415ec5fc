@@ -400,7 +400,7 @@ class BytesReader(object):
     """Class to allow reading a `bytes` object."""
 
     def __init__(self, data):
-        self.data = data
+        self.data = data[1:] if isinstance(data, (list, str)) else data
 
     def read(self, n):
         """Read and return `n` bytes."""
