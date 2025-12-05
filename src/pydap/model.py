@@ -759,8 +759,7 @@ class SequenceType(StructureType):
         return iter(self._visible_keys)
 
     def __contains__(self, key):
-        # This method should be removed in pydap 3.4
-        return key in self._visible_keys
+        return key in self.keys()
 
     def __getitem__(self, key):
         # If key is a string, return child with the corresponding data.
