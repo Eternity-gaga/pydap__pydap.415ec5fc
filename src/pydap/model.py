@@ -625,10 +625,10 @@ class DatasetType(StructureType):
         """Returns the number of bytes occupied in aggregation by all
         uncompressed, BaseType data in the DatasetType. Attributes are
         not included in the computation of value"""
-        nbytes = 0
+        total = 0
         for var in walk(self, BaseType):
-            nbytes += var.nbytes
-        return nbytes
+            total += var.nbytes
+        return total
 
 
 class SequenceType(StructureType):
