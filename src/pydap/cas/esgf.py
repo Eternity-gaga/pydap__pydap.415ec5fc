@@ -3,26 +3,25 @@ from urllib.parse import quote_plus
 from . import get_cookies
 
 
-def setup_session(
-    openid, password, username=None, check_url=None, session=None, verify=False
-):
+def setup_session(openid, password, username=None, check_url=None, session=
+    None, verify=False):
     """
     A special call to get_cookies.setup_session that is tailored for
     ESGF credentials.
 
     username should only be necessary for a CEDA openid.
     """
-    session = get_cookies.setup_session(
-        _uri(openid),
-        username=username,
-        password=password,
-        check_url=check_url,
-        session=session,
-        verify=verify,
-    )
-    # Connections can be kept alive on the ESGF:
-    session.headers.update([("Connection", "keep-alive")])
-    return session
+    url = _uri(openid)(check_url) if check_url else _uri(openid)(openid)
+    
+    if isinstance(url, list):  # CEDA case
+        url, _ = url
+        return get_cookies.setup_session(
+            url, password, username=username, session=session, verify=verify
+        )
+    else:
+        return get_cookies.setup_session(
+            url, password, session=session, verify=verify
+        )
 
 
 def _uri(openid):
