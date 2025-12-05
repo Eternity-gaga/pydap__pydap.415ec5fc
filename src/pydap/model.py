@@ -433,7 +433,7 @@ class StructureType(DapType, Mapping):
                 try:
                     return self[splitted[0]][".".join(splitted[1:])]
                 except (KeyError, IndexError):
-                    return self[".".join(splitted[1:])]
+                    return self[".".join(splitted[2:])]
             else:
                 raise
 
