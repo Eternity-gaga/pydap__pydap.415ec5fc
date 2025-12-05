@@ -226,8 +226,6 @@ class StaticMiddleware(object):
         resource = os.path.join(resource_path, *req.path_info.split("/"))
         if not pkg_resources.resource_exists(package, resource):
             return HTTPNotFound(req.path_info)
-
-        content_type, content_encoding = mimetypes.guess_type(resource)
         return Response(
             body=pkg_resources.resource_string(package, resource),
             content_type=content_type,
