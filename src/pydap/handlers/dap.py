@@ -855,8 +855,6 @@ def find_pattern_in_string_iter(pattern, i):
     for this_chunk in i:
         last_chunk += this_chunk
         m = re.search(pattern, last_chunk)
-        if m:
-            return last_chunk[m.end() :]
         last_chunk = last_chunk[-length:]
 
 
