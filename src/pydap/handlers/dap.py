@@ -54,6 +54,147 @@ BLOCKSIZE = 512
 class DAPHandler(pydap.handlers.lib.BaseHandler):
     """Build a dataset from a DAP base URL."""
 
+    def attach_das(self):
+        # Also pull the DAS and add additional attributes
+        das_url = urlunparse(
+            (
+                self.scheme,
+                self.netloc,
+                self.path + ".das",
+                "",
+                self.query,
+                self.fragment,
+            )
+        )
+        r = pydap.net.GET(
+            das_url,
+            self.application,
+            self.session,
+            timeout=self.timeout,
+            verify=self.verify,
+        )
+        pydap.net.raise_for_status(r)
+        das = safe_charset_text(r, self.user_charset)
+        add_attributes(self.dataset, parse_das(das))
+
+    def add_dap4_proxies(self):
+        # remove any projection from the base_url, leaving selections
+        for var in walk(self.dataset, pydap.model.BaseType):
+            if var.path is not None:
+                var_name = var.path + "/" + var.name
+            else:
+                var_name = var.name
+            var.data = BaseProxyDap4(
+                self.base_url,
+                var_name,
+                var.dtype,
+                var.shape,
+                application=self.application,
+                session=self.session,
+                timeout=self.timeout,
+            )
+
+    def determine_protocol(self, protocol):
+        if protocol == "dap4":
+            self.scheme = "http"
+            return protocol
+        elif protocol == "dap2":
+            return protocol
+        elif self.scheme == "dap4":
+            self.scheme = "http"
+            return "dap4"
+        elif self.query[:4] == "dap4":
+            self.sheme = "http"
+            return "dap4"
+        else:
+            extension = self.path.split(".")[-1]
+            if extension in ["dmr", "dap"]:
+                return "dap4"
+            elif extension in ["dds", "dods"]:
+                return "dap2"
+            else:
+                _warnings.warn(
+                    "PyDAP was unable to determine the DAP protocol "
+                    "defaulting to DAP2 which is consider legacy and "
+                    "may result in slower responses. For more, see "
+                    "go to https://www.opendap.org/faq-page."
+                )
+                return "dap2"
+
+    def add_dap2_proxies(self):
+        # now add data proxies
+        for var in walk(self.dataset, pydap.model.BaseType):
+            var.data = BaseProxyDap2(
+                self.base_url,
+                var.id,
+                var.dtype,
+                var.shape,
+                application=self.application,
+                session=self.session,
+                timeout=self.timeout,
+            )
+        for var in walk(self.dataset, pydap.model.SequenceType):
+            template = copy.copy(var)
+            var.data = SequenceProxy(
+                self.base_url,
+                template,
+                selection=self.selection,
+                application=self.application,
+                session=self.session,
+                timeout=self.timeout,
+            )
+
+        # apply projections
+        for var in self.projection:
+            target = self.dataset
+            while var:
+                token, index = var.pop(0)
+                target = target[token]
+                if isinstance(target, pydap.model.BaseType):
+                    target.data.slice = fix_slice(index, target.shape)
+                elif isinstance(target, pydap.model.GridType):
+                    index = fix_slice(index, target.array.shape)
+                    target.array.data.slice = index
+                    for s, child in zip(index, target.maps):
+                        target[child].data.slice = (s,)
+                elif isinstance(target, pydap.model.SequenceType):
+                    target.data.slice = index
+
+        # retrieve only main variable for grid types:
+        for var in walk(self.dataset, pydap.model.GridType):
+            var.set_output_grid(self.output_grid)
+
+    def make_dataset(
+        self,
+    ):
+        if self.protocol == "dap4":
+            self.dataset_from_dap4()
+        else:
+            self.dataset_from_dap2()
+            self.attach_das()
+
+    def dataset_from_dap4(self):
+        dmr_url = urlunparse(
+            (
+                self.scheme,
+                self.netloc,
+                self.path + ".dmr",
+                "",
+                _quote(self.query),
+                self.fragment,
+            )
+        )
+        r = pydap.net.GET(
+            dmr_url,
+            self.application,
+            self.session,
+            timeout=self.timeout,
+            verify=self.verify,
+        )
+        pydap.net.raise_for_status(r)
+        dmr = safe_charset_text(r, self.user_charset)
+        self.dataset = dmr_to_dataset(dmr)
+
     def __init__(
         self,
         url,
@@ -98,63 +239,11 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         self.make_dataset()
         self.add_proxies()
 
-    def determine_protocol(self, protocol):
-        if protocol == "dap4":
-            self.scheme = "http"
-            return protocol
-        elif protocol == "dap2":
-            return protocol
-        elif self.scheme == "dap4":
-            self.scheme = "http"
-            return "dap4"
-        elif self.query[:4] == "dap4":
-            self.sheme = "http"
-            return "dap4"
-        else:
-            extension = self.path.split(".")[-1]
-            if extension in ["dmr", "dap"]:
-                return "dap4"
-            elif extension in ["dds", "dods"]:
-                return "dap2"
-            else:
-                _warnings.warn(
-                    "PyDAP was unable to determine the DAP protocol "
-                    "defaulting to DAP2 which is consider legacy and "
-                    "may result in slower responses. For more, see "
-                    "go to https://www.opendap.org/faq-page."
-                )
-                return "dap2"
-
-    def make_dataset(
-        self,
-    ):
+    def add_proxies(self):
         if self.protocol == "dap4":
-            self.dataset_from_dap4()
+            self.add_dap4_proxies()
         else:
-            self.dataset_from_dap2()
-            self.attach_das()
-
-    def dataset_from_dap4(self):
-        dmr_url = urlunparse(
-            (
-                self.scheme,
-                self.netloc,
-                self.path + ".dmr",
-                "",
-                _quote(self.query),
-                self.fragment,
-            )
-        )
-        r = pydap.net.GET(
-            dmr_url,
-            self.application,
-            self.session,
-            timeout=self.timeout,
-            verify=self.verify,
-        )
-        pydap.net.raise_for_status(r)
-        dmr = safe_charset_text(r, self.user_charset)
-        self.dataset = dmr_to_dataset(dmr)
+            self.add_dap2_proxies()
 
     def dataset_from_dap2(self):
         # escape for certain characters
@@ -178,95 +267,6 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         pydap.net.raise_for_status(r)
         dds = safe_charset_text(r, self.user_charset)
         self.dataset = dds_to_dataset(dds)
-
-    def attach_das(self):
-        # Also pull the DAS and add additional attributes
-        das_url = urlunparse(
-            (
-                self.scheme,
-                self.netloc,
-                self.path + ".das",
-                "",
-                self.query,
-                self.fragment,
-            )
-        )
-        r = pydap.net.GET(
-            das_url,
-            self.application,
-            self.session,
-            timeout=self.timeout,
-            verify=self.verify,
-        )
-        pydap.net.raise_for_status(r)
-        das = safe_charset_text(r, self.user_charset)
-        add_attributes(self.dataset, parse_das(das))
-
-    def add_proxies(self):
-        if self.protocol == "dap4":
-            self.add_dap4_proxies()
-        else:
-            self.add_dap2_proxies()
-
-    def add_dap4_proxies(self):
-        # remove any projection from the base_url, leaving selections
-        for var in walk(self.dataset, pydap.model.BaseType):
-            if var.path is not None:
-                var_name = var.path + "/" + var.name
-            else:
-                var_name = var.name
-            var.data = BaseProxyDap4(
-                self.base_url,
-                var_name,
-                var.dtype,
-                var.shape,
-                application=self.application,
-                session=self.session,
-                timeout=self.timeout,
-            )
-
-    def add_dap2_proxies(self):
-        # now add data proxies
-        for var in walk(self.dataset, pydap.model.BaseType):
-            var.data = BaseProxyDap2(
-                self.base_url,
-                var.id,
-                var.dtype,
-                var.shape,
-                application=self.application,
-                session=self.session,
-                timeout=self.timeout,
-            )
-        for var in walk(self.dataset, pydap.model.SequenceType):
-            template = copy.copy(var)
-            var.data = SequenceProxy(
-                self.base_url,
-                template,
-                selection=self.selection,
-                application=self.application,
-                session=self.session,
-                timeout=self.timeout,
-            )
-
-        # apply projections
-        for var in self.projection:
-            target = self.dataset
-            while var:
-                token, index = var.pop(0)
-                target = target[token]
-                if isinstance(target, pydap.model.BaseType):
-                    target.data.slice = fix_slice(index, target.shape)
-                elif isinstance(target, pydap.model.GridType):
-                    index = fix_slice(index, target.array.shape)
-                    target.array.data.slice = index
-                    for s, child in zip(index, target.maps):
-                        target[child].data.slice = (s,)
-                elif isinstance(target, pydap.model.SequenceType):
-                    target.data.slice = index
-
-        # retrieve only main variable for grid types:
-        for var in walk(self.dataset, pydap.model.GridType):
-            var.set_output_grid(self.output_grid)
 
 
 def get_charset(r, user_charset):
