@@ -311,7 +311,6 @@ def tree(template, prefix=""):
             child_prefix = "└──"
             next_prefix = "   "
         else:
-            child_prefix = "├──"
             next_prefix = "│  "
 
         # Print the current child
