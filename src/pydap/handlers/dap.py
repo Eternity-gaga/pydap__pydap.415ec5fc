@@ -860,15 +860,34 @@ def find_pattern_in_string_iter(pattern, i):
         last_chunk = last_chunk[-length:]
 
 
-def dump():  # pragma: no cover
+def dump():
     """Unpack dods response into lists.
 
     Return pretty-printed data.
 
     """
-    dods = sys.stdin.read()
-    dds, xdrdata = dods.split(b"\nData:\n", 1)
-    dataset = dds_to_dataset(dds)
-    xdr_stream = io.BytesIO(xdrdata)
-    data = unpack_dap2_data(xdr_stream, dataset)
-    pprint.pprint(data)
+    import sys
+    from io import BytesIO
+    
+    # Read from stdin if no arguments are passed
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], 'rb') as f:
+            data = f.read()
+    else:
+        data = sys.stdin.buffer.read()
+    
+    # Split into DDS and data parts
+    try:
+        dds, binary_data = data.split(b'\nData:\n', 1)
+    except ValueError:
+        raise ValueError("Invalid DODS response format")
+    
+    # Parse the DDS to get dataset structure
+    dataset = dds_to_dataset(dds.decode('ascii'))
+    
+    # Unpack the binary data
+    stream = BytesIO(binary_data)
+    dataset.data = unpack_dap2_data(stream, dataset)
+    
+    # Convert to pretty-printed format
+    return pprint.pformat(dataset.data)
