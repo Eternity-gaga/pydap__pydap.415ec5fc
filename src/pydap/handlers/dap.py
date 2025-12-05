@@ -599,12 +599,11 @@ class SequenceProxy(object):
 
         i = r.app_iter
         if not hasattr(i, "__next__"):
-            i = iter(i)
+            pass
 
         # Fast forward past the DDS header
         # the pattern could span chunk boundaries though so make sure to check
         pattern = b"Data:\n"
-        last_chunk = find_pattern_in_string_iter(pattern, i)
 
         if last_chunk is None:
             raise ValueError(
