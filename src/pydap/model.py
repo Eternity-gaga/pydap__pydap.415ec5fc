@@ -294,8 +294,10 @@ class BaseType(DapType):
         return int(np.prod(self.shape))
 
     @property
+    @property
     def itemsize(self):
-        return np.asarray([], dtype=self.data.dtype).itemsize
+        """Return the size in bytes of each element in the data array."""
+        return self.data.dtype.itemsize
 
     @property
     def nbytes(self):
