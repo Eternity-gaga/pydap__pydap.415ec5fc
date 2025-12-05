@@ -420,8 +420,7 @@ class StructureType(DapType, Mapping):
                 yield key
 
     def _all_keys(self):
-        # used in ..handlers.lib
-        return iter(self._dict.keys())
+        return list(self._dict.keys())
 
     def _getitem_string(self, key):
         """Assume that key is a string type"""
