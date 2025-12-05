@@ -35,12 +35,17 @@ class ASCIIResponse(BaseResponse):
         )
 
     def __iter__(self):
+        """Generate the ASCII response."""
+        # First yield the DDS representation
         for line in dds(self.dataset):
-            yield line.encode("ascii")
-        yield (45 * "-" + "\n").encode("ascii")
-
+            yield line
+    
+        # Add separator between structure and data
+        yield "\nData:\n"
+    
+        # Then yield the ASCII data representation
         for line in ascii(self.dataset):
-            yield line.encode("ascii")
+            yield line
 
 
 @singledispatch
