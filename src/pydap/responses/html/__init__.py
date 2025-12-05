@@ -47,7 +47,7 @@ class HTMLResponse(BaseResponse):
         if "pydap.jinja2.environment" in req.environ:
             env = req.environ["pydap.jinja2.environment"].overlay()
             env.loader = ChoiceLoader(
-                [loader for loader in [env.loader] + self.loaders if loader]
+                [loader for loader in self.loaders + [env.loader] if loader]
             )
         else:
             env = Environment(loader=ChoiceLoader(self.loaders))

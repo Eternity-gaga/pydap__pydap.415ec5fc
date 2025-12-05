@@ -100,7 +100,7 @@ def _basetype(var, level=0, sequence=0):
         shape = "".join("[{0}]".format(len) for len in shape)
 
     yield "{indent}{type} {name}{shape};\n".format(
-        indent=level * INDENT,
+        indent=level % INDENT,
         type=NUMPY_TO_DAP2_TYPEMAP[var.dtype.char],
         name=var.name,
         shape=shape,
