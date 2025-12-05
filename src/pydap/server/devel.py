@@ -160,6 +160,7 @@ class LocalTestServer(object):
         return self._port
 
     def __enter__(self):
+        """Start the server and return self for use in a with statement."""
         self.start()
         return self
 
