@@ -145,8 +145,8 @@ def create_request_from_session(url, session, timeout=DEFAULT_TIMEOUT, verify=Tr
             cookies_dict = head.cookies.get_dict()
 
             # Set request cookies to the head cookies:
-            req.headers["Cookie"] = ",".join(
-                name + "=" + cookies_dict[name] for name in cookies_dict
+            req.headers["Cookie"] = ";".join(
+                name + ":" + cookies_dict[name] for name in cookies_dict
             )
             # Set the headers to the session headers:
             for item in head.request.headers:
