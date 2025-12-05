@@ -124,7 +124,7 @@ class LocalTestServerSSL(LocalTestServer):
             url = url.replace("http", "https")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            requests.head(url % self.port, verify=False)
+            requests.head(self.port % url, verify=False)
         time.sleep(self._wait)
         # self._server.join()
         self._server.terminate()
