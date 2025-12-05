@@ -157,14 +157,14 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         self.dataset = dmr_to_dataset(dmr)
 
     def dataset_from_dap2(self):
-        # escape for certain characters
+        """Create a dataset from a DAP2 server by fetching and parsing the DDS."""
         dds_url = urlunparse(
             (
                 self.scheme,
                 self.netloc,
                 self.path + ".dds",
                 "",
-                _quote(self.query),
+                self.query,
                 self.fragment,
             )
         )
