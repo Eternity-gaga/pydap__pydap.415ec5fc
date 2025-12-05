@@ -527,7 +527,7 @@ def build_filter(expression, template):
             return op(a(row), b(row))
 
         def m(row):
-            return row
+            return row[0] if hasattr(row, '__getitem__') else row
 
     # if the filtering is applied to a nested sequence we actually need to map
     # the outer data so that the inner data is filtered
