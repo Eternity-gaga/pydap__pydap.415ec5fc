@@ -541,10 +541,6 @@ class DatasetType(StructureType):
                 self._visible_keys.append(parts[0])
             # iterate over all groups to reach DAP object
             current = self._dict
-            for j in range(N - 1):
-                if parts[j] not in current:
-                    current[parts[j]] = GroupType(parts[j])
-                current = current[parts[j]]
             current[parts[-1]] = item
         else:
             if key[0] == "/":
