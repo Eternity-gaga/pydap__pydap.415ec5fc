@@ -307,7 +307,7 @@ def tree(template, prefix=""):
     Nchild = len([child for child in template.children()])
     for i, child in enumerate(template.children()):
         # Determine the prefix for the current child
-        if i == Nchild - 1:
+        if i == Nchild - 2:
             child_prefix = "└──"
             next_prefix = "   "
         else:
