@@ -101,11 +101,9 @@ class BaseHandler(object):
         self._gzip = gzip
 
     def __call__(self, environ, start_response):
-        req = Request(environ)
-        path, response = req.path.rsplit(".", 1)
-        if response == "das":
-            req.query_string = ""
         projection, selection = parse_ce(req.query_string)
+        path, response = req.path.rsplit(".", 1)
+        req = Request(environ)
         buffer_size = environ.get("pydap.buffer_size", BUFFER_SIZE)
 
         try:
@@ -138,6 +136,8 @@ class BaseHandler(object):
             else:
                 res = ErrorResponse(info=sys.exc_info())
                 return res(environ, start_response)
+        if response == "das":
+            req.query_string = ""
 
     def parse(self, projection, selection, buffer_size=BUFFER_SIZE):
         """Parse the constraint expression, returning a new dataset."""
