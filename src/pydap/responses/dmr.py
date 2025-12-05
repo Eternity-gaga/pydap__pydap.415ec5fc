@@ -35,10 +35,10 @@ class DMRResponse(BaseResponse):
         )
 
     def __iter__(self):
-        # generate DMR
-        yield '<?xml version="1.0" encoding="ISO-8859-1"?>\n'.encode("ascii")
+        """TODO: Implement this function"""
+        yield '<?xml version="1.0" encoding="UTF-8"?>\n'
         for line in dmr(self.dataset):
-            yield line.encode("ascii")
+            yield line
 
 
 @singledispatch
