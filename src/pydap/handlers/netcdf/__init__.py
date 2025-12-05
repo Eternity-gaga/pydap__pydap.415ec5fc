@@ -64,12 +64,6 @@ class NetCDFHandler(BaseHandler):
                 self.dataset = DatasetType(
                     name, attributes=dict(NC_GLOBAL=attrs(source))
                 )
-                for dim in dims:
-                    if dims[dim] is None:
-                        self.dataset.attributes["DODS_EXTRA"] = {
-                            "Unlimited_Dimension": dim,
-                        }
-                        break
 
                 # add grids
                 grids = [var for var in vars if var not in dims]
@@ -82,25 +76,6 @@ class NetCDFHandler(BaseHandler):
                         vars[grid].dimensions,
                         attrs(vars[grid]),
                     )
-                    # add maps
-                    for dim in vars[grid].dimensions:
-                        try:
-                            data = vars[dim][:]
-                            attributes = attrs(vars[dim])
-                        except KeyError:
-                            data = np.arange(dims[dim].size, dtype="i")
-                            attributes = None
-                        self.dataset[grid][dim] = BaseType(dim, data, None, attributes)
-
-                # add dims
-                for dim in dims:
-                    try:
-                        data = vars[dim][:]
-                        attributes = attrs(vars[dim])
-                    except KeyError:
-                        data = np.arange(dims[dim].size, dtype="i")
-                        attributes = None
-                    self.dataset[dim] = BaseType(dim, data, None, attributes)
         except Exception as exc:
             raise
             message = "Unable to open file %s: %s" % (filepath, exc)
