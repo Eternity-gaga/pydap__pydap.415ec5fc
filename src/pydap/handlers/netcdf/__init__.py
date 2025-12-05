@@ -30,7 +30,7 @@ with suppress(ImportError):
             return var._attributes
 
 
-class NetCDFHandler(BaseHandler):
+class NetCDFHandler():
     """A simple handler for NetCDF files.
     Here's a standard dataset for testing sequential data:
     """
