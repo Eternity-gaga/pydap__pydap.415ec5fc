@@ -15,7 +15,7 @@ from ...lib import __version__
 from ..lib import BaseResponse
 
 
-class HTMLResponse(BaseResponse):
+class HTMLResponse():
     """A simple HTML response for browsing and downloading data."""
 
     __version__ = __version__
