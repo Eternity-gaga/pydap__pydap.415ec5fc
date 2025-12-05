@@ -101,8 +101,6 @@ class LocalTestServer(object):
         return "http://{0}:{1}/".format(self._address, self.port)
 
     def start(self):
-        # Start a simple WSGI server:
-        application = self.application
 
         self._httpd = make_server(self._address, self.port, application)
         kwargs = {"poll_interval": 0.1}
