@@ -113,9 +113,7 @@ class CSVHandler(BaseHandler):
         BaseHandler.__init__(self)
 
         try:
-            with open(filepath, "r") as fp:
-                reader = csv.reader(fp, quoting=csv.QUOTE_NONNUMERIC)
-                vars = next(reader)
+            pass
         except Exception as exc:
             message = "Unable to open file {filepath}: {exc}".format(
                 filepath=filepath, exc=exc
