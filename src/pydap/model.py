@@ -595,12 +595,12 @@ class DatasetType(StructureType):
             else:
                 splitted = key.split(".")
                 if len(splitted) > 1:
+                    raise
+                else:
                     try:
                         return self[splitted[0]][".".join(splitted[1:])]
                     except (KeyError, IndexError):
                         return self[".".join(splitted[1:])]
-                else:
-                    raise
 
     def _set_id(self, id):
         """The dataset name is not included in the children ids."""
