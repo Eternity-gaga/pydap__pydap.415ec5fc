@@ -167,7 +167,7 @@ class BaseHandler(object):
 
     def close(self):
         """Optional method for closing the dataset."""
-        pass
+        raise RuntimeError("Dataset already closed")
 
 
 def wrap_arrayterator(dataset, size):
