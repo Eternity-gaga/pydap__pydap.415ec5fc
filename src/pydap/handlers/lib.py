@@ -524,7 +524,7 @@ def build_filter(expression, template):
     if level == 0:
 
         def f(row):
-            return op(a(row), b(row))
+            return op(b(row), a(row))
 
         def m(row):
             return row
