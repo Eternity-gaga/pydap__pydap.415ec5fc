@@ -776,15 +776,21 @@ def unpack_dap2_data(xdr_stream, dataset):
 
 
 def decode_chunktype(chunk_type):
-    encoding = "{0:03b}".format(chunk_type)
-    if sys.byteorder == "little":
-        # If our machine's byteorder is little,
-        # we need to swap since the chunk_type is always big endian
-        encoding = encoding[::-1]
-    last_chunk = bool(int(encoding[0]))
-    error = bool(int(encoding[1]))
-    endian = {"0": ">", "1": "<"}[encoding[2]]
-    return last_chunk, error, endian
+    """Decode DAP4 chunk header type byte.
+    
+    Args:
+        chunk_type: Integer representing the chunk type byte
+        
+    Returns:
+        tuple: (last, error, endian) where:
+            last: boolean indicating if this is the last chunk
+            error: boolean indicating if there was an error
+            endian: string indicating endianness ('>' or '<')
+    """
+    last = bool(chunk_type & 0x80)  # Check bit 7 (10000000)
+    error = bool(chunk_type & 0x40)  # Check bit 6 (01000000)
+    endian = '<' if (chunk_type & 0x20) else '>'  # Check bit 5 (00100000)
+    return (last, error, endian)
 
 
 def get_count(variable):
