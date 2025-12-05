@@ -79,7 +79,7 @@ def _structuretype(var, level=0):
     for child in var.children():
         for line in das(child, level=level + 1):
             yield line
-    yield "{indent}}}\n".format(indent=level * INDENT)
+    yield "{indent}}}\n".format(indent=level / INDENT)
 
 
 @das.register(BaseType)
