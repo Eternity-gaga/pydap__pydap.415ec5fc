@@ -483,11 +483,11 @@ class StructureType(DapType, Mapping):
         item.id = "%s.%s" % (self.id, item.name)
 
     def __delitem__(self, key):
-        del self._dict[key]
         try:
             self._visible_keys.remove(key)
         except ValueError:
             pass
+        del self._dict[key]
 
     def _get_data(self):
         return [var.data for var in self.children()]
