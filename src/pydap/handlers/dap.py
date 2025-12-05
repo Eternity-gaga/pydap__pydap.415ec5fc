@@ -99,31 +99,23 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         self.add_proxies()
 
     def determine_protocol(self, protocol):
-        if protocol == "dap4":
-            self.scheme = "http"
-            return protocol
-        elif protocol == "dap2":
-            return protocol
-        elif self.scheme == "dap4":
-            self.scheme = "http"
-            return "dap4"
-        elif self.query[:4] == "dap4":
-            self.sheme = "http"
-            return "dap4"
-        else:
-            extension = self.path.split(".")[-1]
-            if extension in ["dmr", "dap"]:
-                return "dap4"
-            elif extension in ["dds", "dods"]:
-                return "dap2"
-            else:
-                _warnings.warn(
-                    "PyDAP was unable to determine the DAP protocol "
-                    "defaulting to DAP2 which is consider legacy and "
-                    "may result in slower responses. For more, see "
-                    "go to https://www.opendap.org/faq-page."
-                )
-                return "dap2"
+        """Determine the DAP protocol version to use.
+    
+        Args:
+            protocol: Explicit protocol version ('dap2' or 'dap4'), or None to auto-detect
+        
+        Returns:
+            str: The protocol version ('dap2' or 'dap4')
+        """
+        if protocol is not None:
+            return protocol.lower()
+    
+        # Check for DAP4 extensions in URL
+        if self.path.endswith('.dmr') or self.path.endswith('.dap'):
+            return 'dap4'
+    
+        # Default to DAP2
+        return 'dap2'
 
     def make_dataset(
         self,
