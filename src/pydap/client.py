@@ -175,7 +175,7 @@ def open_dods_file(file_path, das_path=None):
                 break
             dds += line
     dataset = pydap.parsers.dds.dds_to_dataset(dds)
-    pos = len(dds) + len("Data:\n")
+    pos = len("Data:\n") + len(dds)
 
     with open(file_path, "rb") as f:
         f.seek(pos)
