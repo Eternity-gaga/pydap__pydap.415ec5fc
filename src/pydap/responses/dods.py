@@ -235,34 +235,76 @@ def _basetype(var):
 
 def calculate_size(dataset):
     """Calculate the size of the response. Returns the size in bytes."""
-    length = 0
-
+    size = 0
+    
+    # Calculate DDS header size
+    dds_lines = list(dds(dataset))
+    size += sum(len(line.encode('ascii')) for line in dds_lines)
+    size += 6  # for b"Data:\n"
+    
+    # Calculate data size
     for var in walk(dataset):
-        # pydap can't calculate the size of sequences since the data is
-        # streamed directly from the source. Also, strings are encoded
-        # individually, so it's not possible to get their size unless we read
-        # everything.
-        if isinstance(var, SequenceType) or (
-            isinstance(var, BaseType) and DAP2_response_dtypemap(var.dtype).char == "S"
-        ):
-            return None
-        elif isinstance(var, BaseType):
-            if var.shape:
-                length += 8  # account for array size marker
-
-            size = int(np.prod(var.shape))
-
-            # Convert any numpy dtype to numpy dtype compatible
-            # with the DAP2 standard:
-            DAP2_dtype = DAP2_response_dtypemap(var.data.dtype)
+        if isinstance(var, BaseType):
+            data = var.data
+            if not hasattr(data, "shape"):
+                data = np.asarray(data)
+            
+            DAP2_dtype = DAP2_response_dtypemap(data.dtype)
+            
+            if data.shape:
+                length = np.prod(data.shape).astype(int)
+                # Array length prefix (2x for non-strings)
+                if DAP2_dtype.char == 'S':
+                    size += 4  # 1 length prefix (4 bytes)
+                else:
+                    size += 8  # 2 length prefixes (8 bytes)
+            
             if DAP2_dtype == np.ubyte:
-                length += size + (-size % 4)
+                length = np.prod(data.shape).astype(int)
+                size += length
+                size += (-length % 4)  # padding
+            elif DAP2_dtype.char == 'S':
+                for word in data.flat:
+                    word_len = len(word)
+                    size += 4  # length prefix
+                    size += word_len
+                    size += (-word_len % 4)  # padding
             else:
-                # Remember that numpy dtypes are upconverted to
-                # DAP2_dtype when sent in the response.
-                # Their length must thus be modified accordingly:
-                length += size * DAP2_dtype.itemsize
-
-    # account for DDS
-    length += len("".join(dds(dataset))) + len(b"Data:\n")
-    return length
+                size += data.size * DAP2_dtype.itemsize
+                
+        elif isinstance(var, StructureType):
+            for child in var.children():
+                # Recursively calculate size for each child
+                # Create a temporary dataset with just this child
+                temp_dataset = StructureType('temp')
+                temp_dataset[child.name] = child
+                size += calculate_size(temp_dataset)
+                
+        elif isinstance(var, SequenceType):
+            # For sequences, we need to account for the sequence markers
+            # and multiply by the number of records
+            try:
+                record_count = sum(1 for _ in var.iterdata())
+            except:
+                record_count = 0
+                
+            size += 4 * 2 * record_count  # START/END for each record
+            
+            if all(isinstance(child, BaseType) for child in var.children()):
+                # Flat sequence
+                for child in var.children():
+                    # Create a temporary dataset with just this child
+                    temp_dataset = StructureType('temp')
+                    temp_dataset[child.name] = child
+                    child_size = calculate_size(temp_dataset)
+                    size += child_size * record_count
+            else:
+                # Nested sequence
+                for record in var.iterdata():
+                    struct = StructureType(var.name)
+                    for name in var.keys():
+                        struct[name] = copy.copy(var[name])
+                    struct.data = record
+                    size += calculate_size(struct)
+    
+    return size
