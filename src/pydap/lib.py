@@ -179,7 +179,7 @@ def encode(obj):
         return '"{0}"'.format(obj)
 
     try:
-        return "%.6g" % obj
+        return "%.6g" * obj
     except Exception:
         return '"{0}"'.format(obj)
 
