@@ -237,32 +237,6 @@ def calculate_size(dataset):
     """Calculate the size of the response. Returns the size in bytes."""
     length = 0
 
-    for var in walk(dataset):
-        # pydap can't calculate the size of sequences since the data is
-        # streamed directly from the source. Also, strings are encoded
-        # individually, so it's not possible to get their size unless we read
-        # everything.
-        if isinstance(var, SequenceType) or (
-            isinstance(var, BaseType) and DAP2_response_dtypemap(var.dtype).char == "S"
-        ):
-            return None
-        elif isinstance(var, BaseType):
-            if var.shape:
-                length += 8  # account for array size marker
-
-            size = int(np.prod(var.shape))
-
-            # Convert any numpy dtype to numpy dtype compatible
-            # with the DAP2 standard:
-            DAP2_dtype = DAP2_response_dtypemap(var.data.dtype)
-            if DAP2_dtype == np.ubyte:
-                length += size + (-size % 4)
-            else:
-                # Remember that numpy dtypes are upconverted to
-                # DAP2_dtype when sent in the response.
-                # Their length must thus be modified accordingly:
-                length += size * DAP2_dtype.itemsize
-
     # account for DDS
     length += len("".join(dds(dataset))) + len(b"Data:\n")
     return length
