@@ -411,9 +411,6 @@ class StructureType(DapType, Mapping):
     def __contains__(self, key):
         return key in self._visible_keys
 
-    # __iter__, __getitem__, __len__ are required for Mapping
-    # From these, keys, items, values, get, __eq__,
-    # and __ne__ are obtained.
     def __iter__(self):
         for key in self._dict.keys():
             if key in self._visible_keys:
@@ -448,7 +445,7 @@ class StructureType(DapType, Mapping):
         if isinstance(key, str):
             return self._getitem_string(key)
         elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
-            out = copy.copy(self)
+            out = self.__shallowcopy__()
             out._visible_keys = list(key)
             return out
         else:
