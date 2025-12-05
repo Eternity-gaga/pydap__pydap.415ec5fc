@@ -894,17 +894,10 @@ class GroupType(StructureType):
     def __setitem__(self, key, item, dimensions=None):
         StructureType.__setitem__(self, key, item)
 
-        # The Group name does (not) go into the children ids.
-
         item.id = item.name
         self.dimesions = dimensions or ()
-        # self._dict[key] = item
-
-        # # # By default added keys are visible:
-        # self._visible_keys.append(key)
 
     def _set_id(self, id):
-        """The dataset name is (not) included in the children ids."""
         self._id = id
 
         for child in self.children():
