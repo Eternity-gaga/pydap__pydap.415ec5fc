@@ -618,7 +618,39 @@ class DatasetType(StructureType):
             raise NotImplementedError(".to_netcdf requires the netCDF4 " "package.")
 
     def change_order(self, order):
-        self._dict = OrderedDict((k, self._dict[k]) for k in order)
+        """Change the order of variables in the dataset.
+    
+        Parameters
+        ----------
+        order : list
+            List of variable names in the desired order. Variables not included
+            will maintain their original relative order after the specified ones.
+        """
+        # Verify all requested variables exist
+        for name in order:
+            if name not in self._dict:
+                raise KeyError(f"Variable '{name}' not found in dataset")
+    
+        # Create new ordered dict with specified order first
+        new_dict = OrderedDict()
+        new_visible = []
+    
+        # Add variables in specified order
+        for name in order:
+            new_dict[name] = self._dict[name]
+            if name in self._visible_keys:
+                new_visible.append(name)
+    
+        # Add remaining variables in original order
+        for name, var in self._dict.items():
+            if name not in order:
+                new_dict[name] = var
+                if name in self._visible_keys:
+                    new_visible.append(name)
+    
+        # Update the dataset
+        self._dict = new_dict
+        self._visible_keys = new_visible
 
     @property
     def nbytes(self):
