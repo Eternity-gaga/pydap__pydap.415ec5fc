@@ -319,6 +319,7 @@ class BaseType(DapType):
         return self.data == other
 
     def __ne__(self, other):
+        """TODO: Implement this function"""
         return self.data != other
 
     def __ge__(self, other):
