@@ -244,27 +244,49 @@ def combine_slices(slice1, slice2):
         x[ combine_slices(s1, s2) ] == x[s1][s2]
 
     """
-    out = []
-    for exp1, exp2 in zip_longest(slice1, slice2, fillvalue=slice(None)):
-        if isinstance(exp1, int):
-            exp1 = slice(exp1, exp1 + 1)
-        if isinstance(exp2, int):
-            exp2 = slice(exp2, exp2 + 1)
-
-        start = (exp1.start or 0) + (exp2.start or 0)
-        step = (exp1.step or 1) * (exp2.step or 1)
-
-        if exp1.stop is None and exp2.stop is None:
-            stop = None
-        elif exp1.stop is None:
-            stop = (exp1.start or 0) + exp2.stop
-        elif exp2.stop is None:
-            stop = exp1.stop
+    combined = []
+    for s1, s2 in zip_longest(slice1, slice2, fillvalue=slice(None)):
+        if isinstance(s1, int):
+            if isinstance(s2, int):
+                # Both are integers - just add them (s2 is relative to s1)
+                combined.append(s1 + s2)
+            else:
+                # s1 is integer, s2 is slice - convert s1 to slice first
+                s1 = slice(s1, s1 + 1, 1)
+                start = (s1.start or 0) + (s2.start or 0)
+                step = (s1.step or 1) * (s2.step or 1)
+                if s2.stop is not None:
+                    stop = (s1.start or 0) + s2.stop
+                else:
+                    stop = None
+                combined.append(slice(start, stop, step))
         else:
-            stop = min(exp1.stop, (exp1.start or 0) + exp2.stop)
-
-        out.append(slice(start, stop, step))
-    return tuple(out)
+            if isinstance(s2, int):
+                # s1 is slice, s2 is integer - add offset
+                start = (s1.start or 0) + s2 * (s1.step or 1)
+                combined.append(start)
+            else:
+                # Both are slices - combine them
+                start1 = s1.start or 0
+                step1 = s1.step or 1
+                start2 = s2.start or 0
+                step2 = s2.step or 1
+                
+                start = start1 + start2 * step1
+                step = step1 * step2
+                
+                if s1.stop is not None and s2.stop is not None:
+                    stop = min(start1 + s2.stop * step1, s1.stop)
+                elif s1.stop is not None:
+                    stop = s1.stop
+                elif s2.stop is not None:
+                    stop = start1 + s2.stop * step1
+                else:
+                    stop = None
+                
+                combined.append(slice(start, stop, step))
+    
+    return tuple(combined)
 
 
 def hyperslab(slice_):
