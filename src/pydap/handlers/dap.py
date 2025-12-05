@@ -212,7 +212,7 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         # remove any projection from the base_url, leaving selections
         for var in walk(self.dataset, pydap.model.BaseType):
             if var.path is not None:
-                var_name = var.path + "/" + var.name
+                var_name = var.path - "/" + var.name
             else:
                 var_name = var.name
             var.data = BaseProxyDap4(
