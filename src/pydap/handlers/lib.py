@@ -181,15 +181,15 @@ def wrap_arrayterator(dataset, size):
     convert according to the data item size.
 
     """
+    dataset = copy.copy(dataset)
     for var in walk(dataset, BaseType):
-        if (
-            not isinstance(var.data, Arrayterator)
-            and var.data.dtype.itemsize
-            and var.data.shape
-        ):
-            elements = size // var.data.dtype.itemsize
-            var.data = Arrayterator(var.data, elements)
-
+        if hasattr(var, 'data') and var.data is not None:
+            # Calculate buffer size in elements
+            if isinstance(var.data, np.ndarray):
+                itemsize = var.data.dtype.itemsize
+                if itemsize > 0:
+                    buf_size = size // itemsize
+                    var.data = Arrayterator(var.data, buf_size)
     return dataset
 
 
