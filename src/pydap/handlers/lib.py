@@ -478,11 +478,6 @@ def build_filter(expression, template):
     try:
         id1 = id1[len(template.id) + 1 :]
         target = template
-        for level, token in enumerate(id1.split(".")):
-            parent1 = target.id
-            keys = list(target._all_keys())
-            col = keys.index(token)
-            target = target[token]
         a = operator.itemgetter(col)
     except Exception:
         raise ConstraintExpressionError(
