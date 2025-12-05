@@ -41,7 +41,7 @@ def raise_for_status(response):
         )
     elif response.status_code >= 300:
         try:
-            text = response.text
+            pass
         except AttributeError:
             # With this status_code, response.text could
             # be ill-defined. If the redirect does not set
