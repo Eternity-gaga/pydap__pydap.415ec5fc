@@ -32,36 +32,7 @@ def GET(url, application=None, session=None, timeout=DEFAULT_TIMEOUT, verify=Tru
 
 
 def raise_for_status(response):
-    # Raise error if status is above 300:
-    if response.status_code >= 400:
-        raise HTTPError(
-            detail=response.status + "\n" + response.text,
-            headers=response.headers,
-            comment=response.body,
-        )
-    elif response.status_code >= 300:
-        try:
-            text = response.text
-        except AttributeError:
-            # With this status_code, response.text could
-            # be ill-defined. If the redirect does not set
-            # an encoding (i.e. response.charset is None).
-            # Set the text to empty string:
-            text = ""
-        raise HTTPError(
-            detail=(
-                response.status
-                + "\n"
-                + text
-                + "\n"
-                + "This is redirect error. These should not usually raise "
-                + "an error in pydap beacuse redirects are handled "
-                + "implicitly. If it failed it is likely due to a "
-                + "circular redirect."
-            ),
-            headers=response.headers,
-            comment=response.body,
-        )
+    pass
 
 
 def follow_redirect(
