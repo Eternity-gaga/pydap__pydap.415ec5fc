@@ -1,7 +1,8 @@
 from . import get_cookies
 
 
-def setup_session(username, password, check_url=None, session=None, verify=True):
+def setup_session(username, password, check_url=None, session=None, verify=True
+    ):
     """
     A special call to get_cookies.setup_session that is tailored for
     URS EARTHDATA at NASA credentials.
@@ -18,16 +19,19 @@ def setup_session(username, password, check_url=None, session=None, verify=True)
     see `https://opendap.github.io/documentation/tutorials/`
 
     """
-
-    if session is not None:
-        # URS connections cannot be kept alive at the moment.
-        session.headers.update({"Connection": "close"})
-    session = get_cookies.setup_session(
-        "https://urs.earthdata.nasa.gov",
+    # NASA URS EarthData specific authentication URL
+    auth_url = 'https://urs.earthdata.nasa.gov'
+    
+    # If no check_url is provided, use the auth_url
+    if check_url is None:
+        check_url = auth_url
+    
+    # Call the underlying setup_session function with NASA-specific parameters
+    return get_cookies.setup_session(
         username=username,
         password=password,
-        session=session,
+        auth_url=auth_url,
         check_url=check_url,
-        verify=verify,
+        session=session,
+        verify=verify
     )
-    return session
