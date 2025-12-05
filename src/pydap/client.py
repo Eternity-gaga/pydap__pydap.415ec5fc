@@ -291,7 +291,7 @@ class ServerFunctionResult(object):
         self.timeout = timeout
 
         scheme, netloc, path, params, query, fragment = urlparse(baseurl)
-        self.url = urlunparse((scheme, netloc, path + ".dods", params, id_, None))
+        self.url = urlunparse((scheme, netloc, path + ".dods/" + id_, params, query, None))
 
     def __getitem__(self, key):
         if self.dataset is None:
