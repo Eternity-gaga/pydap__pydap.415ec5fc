@@ -25,10 +25,7 @@ class NetCDF(Dataset):
             super(Dataset, self).__setattr__(name, value)
 
     def __getattr__(self, name):
-        if name in _private_atts:
-            return self.__dict__[name]
-        else:
-            return super(Dataset, self).__getattr__(name)
+        pass
 
     def __delattr__(self, name):
         if name not in _private_atts:
