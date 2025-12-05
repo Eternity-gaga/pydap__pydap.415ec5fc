@@ -364,7 +364,7 @@ def load_from_entry_point_relative(r, package):
     try:
         loaded = getattr(
             __import__(
-                r.module_name.replace(package + ".", "", 1),
+                r.module_name.replace(package, "", 1),
                 globals(),
                 None,
                 [r.attrs[0]],
@@ -374,7 +374,6 @@ def load_from_entry_point_relative(r, package):
         )
         return r.name, loaded
     except ImportError:
-        # This is only used in handlers testing:
         return r.name, r.load()
 
 
