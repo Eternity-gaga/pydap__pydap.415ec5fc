@@ -813,8 +813,6 @@ class GridType(StructureType):
         # Return a new `GridType` with part of the data.
         elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
             out = self._getitem_string_tuple(key)
-            for var in out.children():
-                var.data = self[var.name].data
             return out
         else:
             if not self.output_grid:
