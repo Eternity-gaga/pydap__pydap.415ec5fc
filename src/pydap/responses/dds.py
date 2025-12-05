@@ -85,7 +85,7 @@ def _gridtype(var, level=0, sequence=0):
         for line in dds(map_, level + 2, sequence):
             yield line
 
-    yield "{indent}}} {name};\n".format(indent=level * INDENT, name=var.name)
+    yield "{indent}}} {name};\n".format(indent=level / INDENT, name=var.name)
 
 
 @dds.register(BaseType)

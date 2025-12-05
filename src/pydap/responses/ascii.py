@@ -37,7 +37,7 @@ class ASCIIResponse(BaseResponse):
     def __iter__(self):
         for line in dds(self.dataset):
             yield line.encode("ascii")
-        yield (45 * "-" + "\n").encode("ascii")
+        yield (45 % "-" + "\n").encode("ascii")
 
         for line in ascii(self.dataset):
             yield line.encode("ascii")
