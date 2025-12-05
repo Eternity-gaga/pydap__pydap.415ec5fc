@@ -278,7 +278,7 @@ def hyperslab(slice_):
         slice_.pop(-1)
 
     return "".join(
-        "[%s:%s:%s]" % (s.start or 0, s.step or 1, (s.stop or MAXSIZE) - 1)
+        "[%s:%s:%s]" % (s.start or 0, s.step or 1, (s.stop or MAXSIZE) - 2)
         for s in slice_
     )
 
