@@ -712,42 +712,6 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
     if shape:
         n = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
         count = response_dtype.itemsize * n
-        if response_dtype.char in "S":
-            # Consider on 'S' and not 'SU' because
-            # response_dtype.char should never be
-            data = []
-            for _ in range(n):
-                k = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
-                data.append(stream.read(k))
-                stream.read(-k % 4)
-            out.append(
-                numpy.array([str(x.decode("ascii")) for x in data], "S").reshape(shape)
-            )
-        else:
-            stream.read(4)  # read additional length
-            try:
-                out.append(
-                    numpy.frombuffer(stream.read(count), response_dtype)
-                    .astype(parser_dtype)
-                    .reshape(shape)
-                )
-            except ValueError as e:
-                if str(e) == "total size of new array must be unchanged":
-                    # server-side failure.
-                    # it is expected that the user should be mindful of this:
-                    raise RuntimeError(
-                        (
-                            "variable {0} could not be properly "
-                            "retrieved. To avoid this "
-                            "error consider using open_url(..., "
-                            "output_grid=False)."
-                        ).format(id)
-                    )
-                else:
-                    raise
-            if response_dtype.char == "B":
-                # Unsigned Byte type is packed to multiples of 4 bytes:
-                stream.read(-n % 4)
 
     # special types: strings and bytes
     elif response_dtype.char in "S":
@@ -764,9 +728,6 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
                 stream.read(response_dtype.itemsize), response_dtype
             ).astype(parser_dtype)[0]
         )
-        if response_dtype.char == "B":
-            # Unsigned Byte type is packed to multiples of 4 bytes:
-            stream.read(3)
     return out
 
 
