@@ -88,20 +88,6 @@ class ServerSideFunctions(object):
         # apply selection containing server-side functions
         selection = (s for s in selection if FUNCTION.match(s))
         for expr in selection:
-            if RELOP.search(expr):
-                call, op, other = RELOP.split(expr)
-                op = {
-                    "<": operator.lt,
-                    ">": operator.gt,
-                    "!=": operator.ne,
-                    "=": operator.eq,
-                    ">=": operator.ge,
-                    "<=": operator.le,
-                    "=~": lambda a, b: re.match(b, a),
-                }[op]
-                other = ast.literal_eval(other)
-            else:
-                call, op, other = expr, operator.eq, 1
 
             # evaluate the function call
             sequence = eval_function(dataset, call, self.functions)
@@ -142,9 +128,6 @@ class ServerSideFunctions(object):
                 var = eval_function(dataset, call, self.functions)
                 for child in walk(var):
                     parent = reduce(operator.getitem, [out] + child.id.split(".")[:-1])
-                    if child.name not in parent.keys():
-                        parent[child.name] = child
-                        break
             dataset = out
 
         # Return the original response (DDS, DAS, etc.)
