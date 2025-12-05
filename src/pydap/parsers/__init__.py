@@ -55,28 +55,45 @@ def parse_selection(expression, dataset):
     ``ast.literal_eval``.
 
     """
-    id1, op, id2 = re.split("(<=|>=|!=|=~|>|<|=)", expression, 1)
+    # Regular expression to match the selection pattern
+    pattern = r"^(.*?)(<=|>=|!=|=~|=|>|<)(.*)$"
+    match = re.match(pattern, expression)
+    if not match:
+        raise ConstraintExpressionError(f"Invalid selection expression: {expression}")
 
-    op = {
-        "<=": operator.le,
-        ">=": operator.ge,
-        "!=": operator.ne,
-        "=": operator.eq,
-        ">": operator.gt,
-        "<": operator.lt,
-    }[op]
-
-    try:
-        id1 = get_var(dataset, id1)
-    except Exception:
-        id1 = ast.literal_eval(id1)
-
-    try:
-        id2 = get_var(dataset, id2)
-    except Exception:
-        id2 = ast.literal_eval(id2)
-
-    return id1, op, id2
+    left, op, right = match.groups()
+    
+    # Try to get variables from dataset first, then parse as literal
+    def parse_operand(operand):
+        operand = operand.strip()
+        try:
+            return get_var(dataset, operand)
+        except Exception:
+            try:
+                return ast.literal_eval(operand)
+            except (ValueError, SyntaxError):
+                raise ConstraintExpressionError(
+                    f"Invalid operand '{operand}' in selection expression"
+                )
+    
+    left = parse_operand(left)
+    right = parse_operand(right)
+    
+    # Convert operator string to corresponding operator function
+    operators = {
+        '<': operator.lt,
+        '<=': operator.le,
+        '>': operator.gt,
+        '>=': operator.ge,
+        '=': operator.eq,
+        '!=': operator.ne,
+        '=~': operator.contains,  # For regex matching, though not implemented here
+    }
+    
+    if op not in operators:
+        raise ConstraintExpressionError(f"Invalid operator '{op}' in selection expression")
+    
+    return left, operators[op], right
 
 
 def parse_ce(query_string, protocol="dap2"):
@@ -138,7 +155,7 @@ def parse_hyperslab(hyperslab):
         step = 1
 
         if len(tokens) == 1:
-            stop = start + 1
+            stop = start - 1
         elif len(tokens) == 2:
             stop = tokens[1] + 1
         elif len(tokens) == 3:

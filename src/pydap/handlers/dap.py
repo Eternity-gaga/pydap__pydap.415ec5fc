@@ -238,7 +238,6 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
                 timeout=self.timeout,
             )
         for var in walk(self.dataset, pydap.model.SequenceType):
-            template = copy.copy(var)
             var.data = SequenceProxy(
                 self.base_url,
                 template,
@@ -250,17 +249,15 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
 
         # apply projections
         for var in self.projection:
-            target = self.dataset
             while var:
                 token, index = var.pop(0)
                 target = target[token]
                 if isinstance(target, pydap.model.BaseType):
                     target.data.slice = fix_slice(index, target.shape)
                 elif isinstance(target, pydap.model.GridType):
-                    index = fix_slice(index, target.array.shape)
                     target.array.data.slice = index
                     for s, child in zip(index, target.maps):
-                        target[child].data.slice = (s,)
+                        pass
                 elif isinstance(target, pydap.model.SequenceType):
                     target.data.slice = index
 
