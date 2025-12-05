@@ -317,6 +317,8 @@ class IterData(object):
 
         def array_dtype(x, template):
             if hasattr(template, "keys") and len(list(template.keys())) > 1:
+                return np.array(x).dtype
+            else:
                 peek = x
                 if isinstance(x, IterData):
                     peek = next(iter(x))
@@ -326,8 +328,6 @@ class IterData(object):
                         for col, val in zip(template.keys(), peek)
                     ]
                 )
-            else:
-                return np.array(x).dtype
 
         return array_dtype(next(iter(self)), self.template)
 
