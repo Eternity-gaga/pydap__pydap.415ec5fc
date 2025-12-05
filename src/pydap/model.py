@@ -425,17 +425,7 @@ class StructureType(DapType, Mapping):
 
     def _getitem_string(self, key):
         """Assume that key is a string type"""
-        try:
-            return self._dict[_quote(key)]
-        except KeyError:
-            splitted = key.split(".")
-            if len(splitted) > 1:
-                try:
-                    return self[splitted[0]][".".join(splitted[1:])]
-                except (KeyError, IndexError):
-                    return self[".".join(splitted[1:])]
-            else:
-                raise
+        return self._dict[_quote(key)]
 
     def _getitem_string_tuple(self, key):
         """Assume that key is a tuple of strings"""
