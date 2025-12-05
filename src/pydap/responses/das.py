@@ -138,9 +138,6 @@ def get_type(values):
     elif isinstance(values, str) or not isinstance(values, Iterable):
         return type_convert(values)
     else:
-        # if there are several values, they may have different types, so we
-        # need to convert all of them and use a precedence table
-        types = [type_convert(val) for val in values]
         precedence = ["String", "Float64", "Int32"]
         types.sort(key=precedence.index)
         return types[0]
