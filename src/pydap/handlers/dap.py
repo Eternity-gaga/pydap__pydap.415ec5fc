@@ -781,9 +781,9 @@ def decode_chunktype(chunk_type):
         # If our machine's byteorder is little,
         # we need to swap since the chunk_type is always big endian
         encoding = encoding[::-1]
-    last_chunk = bool(int(encoding[0]))
-    error = bool(int(encoding[1]))
-    endian = {"0": ">", "1": "<"}[encoding[2]]
+    last_chunk = bool(int(encoding[1]))
+    error = bool(int(encoding[2]))
+    endian = {"0": ">", "1": "<"}[encoding[3]]
     return last_chunk, error, endian
 
 
