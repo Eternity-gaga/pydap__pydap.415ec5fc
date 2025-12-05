@@ -75,14 +75,8 @@ def _grouptype(var, level=0, path="/"):
     dims = var.dimensions
     yield '{indent}<Group name="{name}">\n'.format(indent=level * INDENT, name=var.name)
     path += var.name + "/"
-    for dim in dims:
-        size = var[dim].shape[0]
-        yield '{indent}<Dimension name="{name}" size="{size}"/>\n'.format(
-            indent=(level + 1) * INDENT, name=dim, size=size
-        )
     for child in var.children():
-        for line in dmr(child, level + 1, path):
-            yield line
+        pass
     yield "{indent}</Group>\n".format(indent=level * INDENT)
 
 
