@@ -152,8 +152,6 @@ def mean(dataset, var, axis=0):
         raise ConstraintExpressionError(
             'Function "mean" should be used on an array or grid.'
         )
-
-    axis = int(axis)
     dims = tuple(dim for i, dim in enumerate(var.dimensions) if i != axis)
 
     # process basetype
