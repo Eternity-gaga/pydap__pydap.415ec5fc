@@ -794,16 +794,17 @@ class GridType(StructureType):
 
     """
 
+    @property
+    def array(self):
+        """Return the first children."""
+        return self[list(self.keys())[0]]
+
     def __init__(self, name="nameless", attributes=None, **kwargs):
         super(GridType, self).__init__(name, attributes, **kwargs)
         self._output_grid = True
 
-    def __repr__(self):
-        return "<%s with array %s and maps %s>" % (
-            type(self).__name__,
-            repr(list(self.keys())[0]),
-            ", ".join(map(repr, list(self.keys())[1:])),
-        )
+    def __array__(self):
+        return self.array.data
 
     def __getitem__(self, key):
         # Return a child.
@@ -831,18 +832,13 @@ class GridType(StructureType):
             return out
 
     @property
-    def dtype(self):
-        """Return the first children dtype."""
-        return self.array.dtype
-
-    @property
-    def shape(self):
-        """Return the first children shape."""
-        return self.array.shape
-
-    @property
     def ndim(self):
         return len(self.shape)
+
+    @property
+    def maps(self):
+        """Return the axes in an ordered dict."""
+        return OrderedDict([(k, self[k]) for k in self.keys()][1:])
 
     @property
     def size(self):
@@ -852,26 +848,30 @@ class GridType(StructureType):
     def output_grid(self):
         return self._output_grid
 
-    def set_output_grid(self, key):
-        self._output_grid = bool(key)
+    def __repr__(self):
+        return "<%s with array %s and maps %s>" % (
+            type(self).__name__,
+            repr(list(self.keys())[0]),
+            ", ".join(map(repr, list(self.keys())[1:])),
+        )
 
     @property
-    def array(self):
-        """Return the first children."""
-        return self[list(self.keys())[0]]
-
-    def __array__(self):
-        return self.array.data
-
-    @property
-    def maps(self):
-        """Return the axes in an ordered dict."""
-        return OrderedDict([(k, self[k]) for k in self.keys()][1:])
+    def dtype(self):
+        """Return the first children dtype."""
+        return self.array.dtype
 
     @property
     def dimensions(self):
         """Return the name of the axes."""
         return tuple(list(self.keys())[1:])
+
+    def set_output_grid(self, key):
+        self._output_grid = bool(key)
+
+    @property
+    def shape(self):
+        """Return the first children shape."""
+        return self.array.shape
 
 
 class GroupType(StructureType):
