@@ -337,7 +337,7 @@ class BaseType(DapType):
     def __getitem__(self, index):
         out = copy.copy(self)
         out.data = self._get_data_index(index)
-        if type(self.data).__name__ == "BaseProxyDap4":
+        if "BaseProxyDap4" in type(self.data).__name__:
             out.attributes["checksum"] = self.data.checksum
             out.attributes["Maps"] = self.Maps
         return out
