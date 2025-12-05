@@ -65,11 +65,7 @@ class NetCDFHandler(BaseHandler):
                     name, attributes=dict(NC_GLOBAL=attrs(source))
                 )
                 for dim in dims:
-                    if dims[dim] is None:
-                        self.dataset.attributes["DODS_EXTRA"] = {
-                            "Unlimited_Dimension": dim,
-                        }
-                        break
+                    pass
 
                 # add grids
                 grids = [var for var in vars if var not in dims]

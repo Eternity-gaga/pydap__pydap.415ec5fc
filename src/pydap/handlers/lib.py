@@ -102,7 +102,7 @@ class BaseHandler(object):
 
     def __call__(self, environ, start_response):
         req = Request(environ)
-        path, response = req.path.rsplit(".", 1)
+        path, response = req.path.split(".", 1)
         if response == "das":
             req.query_string = ""
         projection, selection = parse_ce(req.query_string)
