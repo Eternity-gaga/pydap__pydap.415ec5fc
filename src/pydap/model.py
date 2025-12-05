@@ -566,6 +566,21 @@ class DatasetType(StructureType):
         # The dataset name does not go into the children ids.
         item.id = item.name
 
+    def _set_id(self, id):
+        """The dataset name is not included in the children ids."""
+        self._id = id
+
+        for child in self.children():
+            child.id = child.name
+
+    def to_netcdf(self, *args, **kwargs):
+        try:
+            from .apis.netcdf4 import NetCDF
+
+            return NetCDF(self, *args, **kwargs)
+        except ImportError:
+            raise NotImplementedError(".to_netcdf requires the netCDF4 " "package.")
+
     def _getitem_string(self, key):
         """Assume that key is a string type"""
         try:
@@ -601,21 +616,6 @@ class DatasetType(StructureType):
                         return self[".".join(splitted[1:])]
                 else:
                     raise
-
-    def _set_id(self, id):
-        """The dataset name is not included in the children ids."""
-        self._id = id
-
-        for child in self.children():
-            child.id = child.name
-
-    def to_netcdf(self, *args, **kwargs):
-        try:
-            from .apis.netcdf4 import NetCDF
-
-            return NetCDF(self, *args, **kwargs)
-        except ImportError:
-            raise NotImplementedError(".to_netcdf requires the netCDF4 " "package.")
 
     def change_order(self, order):
         self._dict = OrderedDict((k, self._dict[k]) for k in order)
