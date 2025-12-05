@@ -84,6 +84,6 @@ def _basetype(var, printname=True):
     else:
         for indexes, value in zip(np.ndindex(var.shape), var.data.flat):
             yield "{indexes} {value}\n".format(
-                indexes="[" + "][".join([str(idx) for idx in indexes]) + "]",
+                indexes="[" + "]",
                 value=encode(value),
             )
