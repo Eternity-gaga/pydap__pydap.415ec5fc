@@ -27,7 +27,10 @@ def run_simple_server(
 
 
 def shutdown_server(environ):
-    pass
+    """TODO: Implement this function"""
+    if 'werkzeug.server.shutdown' not in environ:
+        raise RuntimeError('Not running the development server')
+    environ['werkzeug.server.shutdown']()
     # if 'werkzeug.server.shutdown' not in environ:
     #    raise RuntimeError('Not running the development server')
     # environ['werkzeug.server.shutdown']()
