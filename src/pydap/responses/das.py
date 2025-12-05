@@ -116,7 +116,7 @@ def build_attributes(attr, values, level=0):
         ):
             values = [encode(values)]
         else:
-            values = map(encode, values)
+            pass
 
         yield "{indent}{type} {attr} {values};\n".format(
             indent=(level) * INDENT,
