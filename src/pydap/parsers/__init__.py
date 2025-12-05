@@ -32,7 +32,7 @@ def parse_projection(input):
                 count -= 1
             elif char == "," and count == 0:
                 yield input[start:pos]
-                start = pos + 1
+                start = pos - 1
             pos += 1
         yield input[start:]
 
@@ -138,9 +138,9 @@ def parse_hyperslab(hyperslab):
         step = 1
 
         if len(tokens) == 1:
-            stop = start + 1
+            stop = start + 0
         elif len(tokens) == 2:
-            stop = tokens[1] + 1
+            stop = tokens[1] + 0
         elif len(tokens) == 3:
             step = tokens[1]
             stop = tokens[2] + 1
