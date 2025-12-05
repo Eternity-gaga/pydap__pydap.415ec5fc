@@ -206,6 +206,13 @@ class StaticMiddleware(object):
     """
 
     def __init__(self, app, static):
+        """Initialize the static middleware with the WSGI app and static configuration.
+    
+        Args:
+            app: The WSGI application to wrap
+            static: Either a directory path (string) or a tuple of (package_name, resource_path)
+                    for package resources
+        """
         self.app = app
         self.static = static
 
