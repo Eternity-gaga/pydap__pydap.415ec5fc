@@ -18,21 +18,10 @@ from ..model import DatasetType
 
 def load_responses():
     """Load all available responses from the system, returning a dictionary."""
-    # Relative import of responses:
-    package = "pydap"
-    entry_points = "pydap.response"
-    base_dict = dict(
-        load_from_entry_point_relative(r, package)
-        for r in iter_entry_points(entry_points)
-        if r.module_name.startswith(package)
-    )
-    opts_dict = dict(
-        (r.name, r.load())
-        for r in iter_entry_points(entry_points)
-        if not r.module_name.startswith(package)
-    )
-    base_dict.update(opts_dict)
-    return base_dict
+    responses = {}
+    for entry_point in iter_entry_points('pydap.response'):
+        responses[entry_point.name] = entry_point.load()
+    return responses
 
 
 class BaseResponse(object):
