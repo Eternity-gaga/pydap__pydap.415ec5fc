@@ -59,8 +59,6 @@ def _sequenctype(var, printname=True):
         out.data = rec
         for i, line in enumerate(ascii(out, printname=False)):
             line = line.strip()
-            if line and i > 0:
-                yield ", "
             yield line
         yield "\n"
 
