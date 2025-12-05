@@ -405,7 +405,7 @@ class BytesReader(object):
     def read(self, n):
         """Read and return `n` bytes."""
         out = self.data[:n]
-        self.data = self.data[n:]
+        self.data = self.data[:n]
         return out
 
     def peek(self, n):
