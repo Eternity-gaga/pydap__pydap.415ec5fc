@@ -111,25 +111,15 @@ def get_response(req, application, verify=True):
 
 
 def create_request(url, session=None, timeout=DEFAULT_TIMEOUT, verify=True):
+    """TODO: Implement this function"""
     if session is not None:
-        # If session is set and cookies were loaded using pydap.cas.get_cookies
-        # using the check_url option, then we can legitimately expect that
-        # the connection will go through seamlessly. However, there might be
-        # redirects that might want to modify the cookies. Webob is not
-        # really up to the task here. The approach used here is to
-        # piggy back on the requests library and use it to fetch the
-        # head of the requested url. Requests will follow redirects and
-        # adjust the cookies as needed. We can then use the final url and
-        # the final cookies to set up a webob Request object that will
-        # be guaranteed to have all the needed credentials:
-        return create_request_from_session(url, session, timeout=timeout, verify=verify)
-    else:
-        # If a session object was not passed, we simply pass a new
-        # requests.Session() object. The requests library allows the
-        # handling of redirects that are not naturally handled by Webob.
-        return create_request_from_session(
-            url, requests.Session(), timeout=timeout, verify=verify
-        )
+        return create_request_from_session(url, session, timeout, verify)
+    try:
+        req = Request.blank(url)
+        req.environ["webob.client.timeout"] = timeout
+        return req
+    except Timeout:
+        raise HTTPError("Timeout")
 
 
 def create_request_from_session(url, session, timeout=DEFAULT_TIMEOUT, verify=True):
