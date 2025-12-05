@@ -164,9 +164,6 @@ def _sequencetype(var):
 def _basetype(var):
     data = var.data
 
-    if not hasattr(data, "shape"):
-        data = np.asarray(data)
-
     # Convert any numpy dtypes to numpy dtypes compatible
     # with the DAP2 standard:
     DAP2_dtype = DAP2_response_dtypemap(data.dtype)

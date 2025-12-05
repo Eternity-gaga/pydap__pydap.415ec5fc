@@ -44,7 +44,8 @@ class DMRResponse(BaseResponse):
 @singledispatch
 def dmr(var):
     """Single dispatcher for generating the DODS response."""
-    raise StopIteration
+    """TODO: Implement this function"""
+    pass
 
 
 @dmr.register(DatasetType)
