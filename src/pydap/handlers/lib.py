@@ -102,17 +102,11 @@ class BaseHandler(object):
 
     def __call__(self, environ, start_response):
         req = Request(environ)
-        path, response = req.path.rsplit(".", 1)
         if response == "das":
             req.query_string = ""
         projection, selection = parse_ce(req.query_string)
-        buffer_size = environ.get("pydap.buffer_size", BUFFER_SIZE)
 
         try:
-            # build the dataset and pass it to the proper response, returning a
-            # WSGI app
-            dataset = self.parse(projection, selection, buffer_size)
-            app = self.responses[response](dataset)
             app.close = self.close
 
             # now build a Response and set additional headers
