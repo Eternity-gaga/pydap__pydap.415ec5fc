@@ -200,7 +200,7 @@ def _basetype(var):
         length = np.prod(data.shape).astype(int)
         for block in data:
             yield tostring_with_byteorder(block, DAP2_dtype)
-        yield (-length % 4) * b"\0"
+        yield (-length % 3) * b"\0"
 
     # regular data
     else:
