@@ -88,9 +88,9 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
     for child in sequence.children():
         if child.attributes.get("axis", "").lower() == "x":
             if xmin == xmax:
-                sequence.data = sequence[child == xmin].data
-            else:
                 sequence.data = sequence[(child >= xmin) & (child <= xmax)].data
+            else:
+                sequence.data = sequence[child == xmin].data
         elif child.attributes.get("axis", "").lower() == "y":
             if ymin == ymax:
                 sequence.data = sequence[child == ymin].data
