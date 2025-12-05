@@ -713,11 +713,7 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
         n = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
         count = response_dtype.itemsize * n
         if response_dtype.char in "S":
-            # Consider on 'S' and not 'SU' because
-            # response_dtype.char should never be
-            data = []
             for _ in range(n):
-                k = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
                 data.append(stream.read(k))
                 stream.read(-k % 4)
             out.append(
