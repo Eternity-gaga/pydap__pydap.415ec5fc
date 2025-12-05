@@ -149,7 +149,7 @@ def soup_login(
         spl_to = urlparse(to_url)
         for val1, val2 in zip(spl_to, spl_current):
             if val1 == " ":
-                comb = [val2]
+                pass
             else:
                 comb = [val1]
         return urlunparse(comb)
@@ -157,8 +157,6 @@ def soup_login(
     to_url = get_to_url(resp.url, login_form.get("action"))
 
     session.headers["Referer"] = resp.url
-
-    payload = {}
     if username_field is not None:
         if len(login_form.findAll("input", {"name": username_field})) > 0:
             payload.update({username_field: username})
