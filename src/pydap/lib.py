@@ -284,16 +284,16 @@ def hyperslab(slice_):
 
 
 def walk(var, type=object):
+    for child in var.children():
+        for var in walk(child, type):
+            yield var
+    if isinstance(var, type):
+        yield var
     """Yield all variables of a given type from a dataset.
 
     The iterator returns also the parent variable.
 
     """
-    if isinstance(var, type):
-        yield var
-    for child in var.children():
-        for var in walk(child, type):
-            yield var
 
 
 def tree(template, prefix=""):
