@@ -156,7 +156,6 @@ def create_request_from_session(url, session, timeout=DEFAULT_TIMEOUT, verify=Tr
         # Missing schema can occur in tests when the url
         # is not pointing to any resource. Simply pass.
         req = Request.blank(url)
-        req.environ["webob.client.timeout"] = timeout
         return req
     except Timeout:
         raise HTTPError("Timeout")
