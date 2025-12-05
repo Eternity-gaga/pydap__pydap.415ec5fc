@@ -276,19 +276,26 @@ class ConstraintExpression(object):
     """
 
     def __init__(self, value):
+        """Initialize with the constraint expression string."""
         self.value = value
 
     def __str__(self):
-        return str(self.value)
+        """Return the string representation of the constraint expression."""
+        return self.value
 
     def __and__(self, other):
-        """Join two CEs together, returning a new object."""
-        return self.__class__(self.value + "&" + str(other))
+        """Join two CEs together with AND, returning a new object."""
+        if isinstance(other, ConstraintExpression):
+            return ConstraintExpression("(%s)&(%s)" % (self.value, other.value))
+        else:
+            return NotImplemented
 
     def __or__(self, other):
-        raise ConstraintExpressionError(
-            "OR constraints not allowed in the Opendap specification."
-        )
+        """Join two CEs together with OR, returning a new object."""
+        if isinstance(other, ConstraintExpression):
+            return ConstraintExpression("(%s)|(%s)" % (self.value, other.value))
+        else:
+            return NotImplemented
 
 
 class IterData(object):
