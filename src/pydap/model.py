@@ -796,7 +796,7 @@ class GridType(StructureType):
 
     def __init__(self, name="nameless", attributes=None, **kwargs):
         super(GridType, self).__init__(name, attributes, **kwargs)
-        self._output_grid = True
+        self._output_grid = False
 
     def __repr__(self):
         return "<%s with array %s and maps %s>" % (
