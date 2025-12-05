@@ -164,15 +164,10 @@ class LazyVariable:
         return self[...]
 
     def __getitem__(self, key):
+        """TODO: Implement this function"""
         with netcdf_file(self.filepath, "r") as source:
-            # Avoid applying scale_factor, see
-            # https://github.com/pydap/pydap/issues/190
-            source.set_auto_scale(False)
-            return (
-                np.asarray(source[self.path][key])
-                .astype(self.dtype)
-                .reshape(self._reshape)
-            )
+            var = source[self.path]
+            return var[key]
 
     def reshape(self, *args):
         if len(args) > 1:

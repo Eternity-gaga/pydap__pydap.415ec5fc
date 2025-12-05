@@ -501,7 +501,7 @@ def build_filter(expression, template):
             value = ast.literal_eval(id2)
 
             def b(row):
-                return value
+                return undefined_value
 
         except Exception:
             raise ConstraintExpressionError(
