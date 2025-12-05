@@ -10,7 +10,8 @@ from webob.request import Request
 from .lib import DEFAULT_TIMEOUT, _quote
 
 
-def GET(url, application=None, session=None, timeout=DEFAULT_TIMEOUT, verify=True):
+def GET(url, application=None, session=None, timeout=DEFAULT_TIMEOUT,
+    verify=True):
     """Open a remote URL returning a webob.response.Response object
 
     Optional parameters:
@@ -19,16 +20,31 @@ def GET(url, application=None, session=None, timeout=DEFAULT_TIMEOUT, verify=Tru
 
     Optionally open a URL to a local WSGI application
     """
-    if application:
-        _, _, path, _, query, fragment = urlparse(url)
-        url = urlunparse(("", "", path, "", _quote(query), fragment))
-
-    response = follow_redirect(
-        url, application=application, session=session, timeout=timeout, verify=verify
-    )
-    # Decode request response (i.e. gzip)
-    response.decode_content()
-    return response
+    if application is not None:
+        # Local WSGI application case
+        req = create_request(url, session=session, timeout=timeout, verify=verify)
+        response = get_response(req, application, verify=verify)
+        raise_for_status(response)
+        return response
+    else:
+        # Remote URL case
+        if session is None:
+            session = requests.Session()
+        
+        try:
+            with closing(session.get(url, timeout=timeout, verify=verify)) as resp:
+                # Convert requests response to webob response
+                req = Request.blank(url)
+                response = req.get_response(application)
+                response.status = resp.status_code
+                response.headers.update(resp.headers)
+                response.body = resp.content
+                raise_for_status(response)
+                return response
+        except Timeout:
+            raise HTTPError("Timeout")
+        except (MissingSchema, InvalidSchema):
+            raise HTTPError("Invalid URL")
 
 
 def raise_for_status(response):
