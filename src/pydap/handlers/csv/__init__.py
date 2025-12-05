@@ -257,17 +257,11 @@ class CSVData(IterData):
     @property
     def stream(self):
         """Generator that yield lines of the file."""
-        try:
-            with open(self.filepath, "r") as fp:
-                reader = csv.reader(fp, quoting=csv.QUOTE_NONNUMERIC)
-                next(reader)  # consume var names
-                for row in reader:
-                    yield row
-        except Exception as exc:
-            message = "Unable to open file {filepath}: {exc}".format(
-                filepath=self.filepath, exc=exc
-            )
-            raise OpenFileError(message)
+        with open(self.filepath, "r") as fp:
+            reader = csv.reader(fp, quoting=csv.QUOTE_NONNUMERIC)
+            next(reader)  # skip header
+            for row in reader:
+                yield tuple(row)
 
     def __copy__(self):
         """Return a lightweight copy."""
