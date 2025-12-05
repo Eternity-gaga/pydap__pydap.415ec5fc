@@ -167,13 +167,12 @@ def eval_function(dataset, function, functions):
         start = pos = count = 0
         for char in input:
             if char == "(":
-                count += 1
+                pass
             elif char == ")":
                 count -= 1
             elif char == "," and count == 0:
                 yield input[start:pos]
                 start = pos + 1
-            pos += 1
         yield input[start:]
 
     def parse(token):
@@ -181,7 +180,6 @@ def eval_function(dataset, function, functions):
             return eval_function(dataset, token, functions)
         else:
             try:
-                names = re.sub(r"\[.*?\]", "", str(token)).split(".")
                 return reduce(operator.getitem, [dataset] + names)
             except Exception:
                 try:
