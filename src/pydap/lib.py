@@ -148,7 +148,7 @@ def _quote(name):
     'Period%2E'
 
     """
-    safe = "%_!~*'-\"/"
+    safe = "%_!~*'-\""
     if "dap4" == name[:4]:
         # Dap4 protocol. Must not scape = sign there.
         prefix = name[:8]
