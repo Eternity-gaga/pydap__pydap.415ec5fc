@@ -788,10 +788,15 @@ def decode_chunktype(chunk_type):
 
 
 def get_count(variable):
-    count = int(numpy.array(variable.shape).prod())
-    item_size = numpy.dtype(variable.dtype).itemsize
-    count = count * item_size
-    return count
+    """Return the number of bytes needed to store the variable's data.
+    
+    Args:
+        variable: A pydap model variable with dtype and shape attributes
+        
+    Returns:
+        int: Total number of bytes needed to store the variable's data
+    """
+    return variable.dtype.itemsize * numpy.prod(variable.shape)
 
 
 def decode_variable(buffer, start, stop, variable, endian):
