@@ -892,20 +892,24 @@ class GroupType(StructureType):
     """
 
     def __setitem__(self, key, item, dimensions=None):
-        StructureType.__setitem__(self, key, item)
+        key = _quote(key)
+        if key != item.name:
+            raise KeyError(
+                'Key "%s" is different from variable name "%s"!' % (key, item.name)
+            )
 
-        # The Group name does (not) go into the children ids.
+        if key in self:
+            del self[key]
+        self._dict[key] = item
+        self._visible_keys.append(key)
 
-        item.id = item.name
-        self.dimesions = dimensions or ()
-        # self._dict[key] = item
-
-        # # # By default added keys are visible:
-        # self._visible_keys.append(key)
+        # Set item id with group hierarchy
+        item.id = "%s.%s" % (self.id, item.name)
 
     def _set_id(self, id):
-        """The dataset name is (not) included in the children ids."""
+        """Set the group id and propagate to children with proper hierarchy."""
         self._id = id
 
+        # Update children ids with group hierarchy
         for child in self.children():
-            child.id = child.name
+            child.id = "%s.%s" % (id, child.name)
