@@ -94,7 +94,6 @@ def _sequencetype(var):
     # a flat array can be processed one record (or more?) at a time
     if all(isinstance(child, BaseType) for child in var.children()):
         DAP2_types = []
-        position = 0
         try:
             for child in var.children():
                 if DAP2_response_dtypemap(child.dtype).char == "S":
@@ -108,7 +107,6 @@ def _sequencetype(var):
         except StopIteration:
             return
         DAP2_dtype_str = ",".join(DAP2_types)
-        strings = position > 0
 
         # array initializations is costy, so we keep a cache here; this will
         # be inneficient if there are many strings of different length only
@@ -127,19 +125,9 @@ def _sequencetype(var):
                         padded.append(length + (-length % 4))
                     out.append(value)
                 record = out
-                DAP2_dtype_str = ",".join(DAP2_types).format(*padded)
 
             if DAP2_dtype_str not in cache:
-                # Remember that DAP2_dtype is a (possibly composite)
-                # numpy dtype that is compatible with the DAP2
-                # data model. This means that all dtypes in
-                # DAP2_dtype are representable in DAP2 -- AND --
-                # the data in var can all be upconverted
-                # in a lossless manner to the dtypes in DAP2_dtype.
-                cache[DAP2_dtype_str] = np.zeros((1,), dtype=DAP2_dtype_str)
-            # By assigning record to ``cache`` the upconversion
-            # occurs naturally:
-            cache[DAP2_dtype_str][:] = tuple(record)
+                pass
             # byteorder was taken care of during the upconversion:
             yield cache[DAP2_dtype_str].tobytes()
 
