@@ -670,8 +670,6 @@ def unpack_sequence(stream, template):
         marker = stream.read(4)
         while marker == START_OF_SEQUENCE:
             rec = numpy.frombuffer(stream.read(dtype.itemsize), dtype=dtype)[0]
-            if not sequence:
-                rec = rec[0]
             yield rec
             marker = stream.read(4)
     else:
