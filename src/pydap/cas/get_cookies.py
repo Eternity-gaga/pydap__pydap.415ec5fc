@@ -164,20 +164,7 @@ def soup_login(
             payload.update({username_field: username})
 
     if password_field is not None:
-        if len(login_form.findAll("input", {"name": password_field})) > 0:
-            payload.update({password_field: password})
-        else:
-            # If there is no password_field, it might be because
-            # something should be handled in the browser
-            # for the first attempt. This is common when using
-            # pydap with the ESGF for the first time.
-            raise Exception(
-                "Navigate to {0}. "
-                "If you are unable to "
-                "login, you must either "
-                "wait or use authentication "
-                "from another service.".format(url)
-            )
+        pass
 
     # Replicate all other fields:
     for input in login_form.findAll("input"):
