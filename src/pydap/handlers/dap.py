@@ -490,31 +490,18 @@ class SequenceProxy(object):
     downloaded.
 
     """
-
     shape = ()
 
-    def __init__(
-        self,
-        baseurl,
-        template,
-        selection=None,
-        slice_=None,
-        application=None,
-        session=None,
-        timeout=DEFAULT_TIMEOUT,
-        verify=True,
-    ):
+    def __init__(self, baseurl, template, selection=None, slice_=None,
+        application=None, session=None, timeout=DEFAULT_TIMEOUT, verify=True):
         self.baseurl = baseurl
         self.template = template
         self.selection = selection or []
-        self.slice = slice_ or (slice(None),)
+        self.slice = slice_
         self.application = application
         self.session = session
         self.timeout = timeout
         self.verify = verify
-
-        # this variable is true when only a subset of the children are selected
-        self.sub_children = False
 
     @property
     def dtype(self):
@@ -526,129 +513,82 @@ class SequenceProxy(object):
         )
 
     def __copy__(self):
-        """Return a lightweight copy of the object."""
-        return self.__class__(
+        return SequenceProxy(
             self.baseurl,
-            self.template,
-            self.selection[:],
-            self.slice[:],
-            self.application,
+            copy.copy(self.template),
+            selection=self.selection,
+            slice_=self.slice,
+            application=self.application,
+            session=self.session,
+            timeout=self.timeout,
+            verify=self.verify,
         )
 
     def __getitem__(self, key):
-        """Return a new object representing a subset of the data."""
-        out = copy.copy(self)
-
-        # return the data for a children
-        if isinstance(key, str):
-            out.template = out.template[key]
-
-        # return a new object with requested columns
-        elif isinstance(key, list):
-            out.sub_children = True
-            out.template._visible_keys = key
-
-        # return a copy with the added constraints
-        elif isinstance(key, pydap.handlers.lib.ConstraintExpression):
-            out.selection.extend(str(key).split("&"))
-
-        # slice data
+        if isinstance(key, (int, slice)):
+            return list(self)[key]
         else:
-            if isinstance(key, int):
-                key = slice(key, key + 1)
-            out.slice = combine_slices(self.slice, (key,))
-
-        return out
+            new = copy.copy(self)
+            new.slice = key
+            return new
 
     @property
     def url(self):
-        """Return url from where data is fetched."""
-        scheme, netloc, path, params, query, fragment = urlparse(self.baseurl)
+        scheme, netloc, path, _, query, fragment = urlparse(self.baseurl)
         url = urlunparse(
             (
                 scheme,
                 netloc,
                 path + ".dods",
                 "",
-                self.id + hyperslab(self.slice) + "&" + "&".join(self.selection),
+                self.id + hyperslab(self.slice) + "&" + _quote(query),
                 fragment,
             )
         ).rstrip("&")
-
         return url
 
     @property
     def id(self):
-        """Return the id of this sequence."""
-        if self.sub_children:
-            id_ = ",".join(child.id for child in self.template.children())
-        else:
-            id_ = self.template.id
-        return id_
+        return self.template.id
 
     def __iter__(self):
+        # build download url
+        url = self.url
+
         # download and unpack data
+        logger.info("Fetching URL: %s" % url)
         r = pydap.net.GET(
-            self.url,
+            url,
             self.application,
             self.session,
             timeout=self.timeout,
             verify=self.verify,
         )
         pydap.net.raise_for_status(r)
+        dds, data = safe_dds_and_data(r, "ascii")
 
-        i = r.app_iter
-        if not hasattr(i, "__next__"):
-            i = iter(i)
-
-        # Fast forward past the DDS header
-        # the pattern could span chunk boundaries though so make sure to check
-        pattern = b"Data:\n"
-        last_chunk = find_pattern_in_string_iter(pattern, i)
-
-        if last_chunk is None:
-            raise ValueError(
-                "Could not find data segment in response from {}".format(self.url)
-            )
-
-        # Then construct a stream consisting of everything from
-        # 'Data:\n' to the end of the chunk + the rest of the stream
-        def stream_start():
-            yield last_chunk
-
-        stream = StreamReader(chain(stream_start(), i))
-
-        return unpack_sequence(stream, self.template)
+        # Parse received dataset:
+        dataset = dds_to_dataset(dds)
+        dataset.data = unpack_dap2_data(BytesReader(data), dataset)
+        return iter(dataset[self.id].data)
 
     def __eq__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s=%s" % (self.id, encode(other))
-        )
+        return list(self) == other
 
     def __ne__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s!=%s" % (self.id, encode(other))
-        )
+        return list(self) != other
 
     def __ge__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s>=%s" % (self.id, encode(other))
-        )
+        return list(self) >= other
 
     def __le__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s<=%s" % (self.id, encode(other))
-        )
+        return list(self) <= other
 
     def __gt__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s>%s" % (self.id, encode(other))
-        )
+        return list(self) > other
 
     def __lt__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s<%s" % (self.id, encode(other))
-        )
+        return list(self) < other
 
 
 def unpack_sequence(stream, template):
