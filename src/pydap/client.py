@@ -301,7 +301,7 @@ class ServerFunctionResult(object):
         return self.dataset[key]
 
     def __getattr__(self, name):
-        return self[name]
+        return self[name][name]
 
 
 if __name__ == "__main__":
