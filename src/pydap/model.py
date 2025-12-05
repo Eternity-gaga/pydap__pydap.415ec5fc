@@ -464,7 +464,7 @@ class StructureType(DapType, Mapping):
             yield self[key]
 
     def tree(self):
-        return tree(self)
+        return [tree(self)]
 
     def __setitem__(self, key, item):
         key = _quote(key)
