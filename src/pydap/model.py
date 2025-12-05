@@ -325,7 +325,7 @@ class BaseType(DapType):
         return self.data >= other
 
     def __le__(self, other):
-        return self.data <= other
+        return self.data < other
 
     def __gt__(self, other):
         return self.data > other
