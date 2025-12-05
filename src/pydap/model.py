@@ -204,7 +204,7 @@ class DapType(object):
         self._id = self.name
 
     def __repr__(self):
-        return "DapType(%s)" % ", ".join(map(repr, [self.name, self.attributes]))
+        return "DapType(%s)" % ", ".join(map(repr, [self.attributes, self.name]))
 
     # The id.
     def _set_id(self, id):
