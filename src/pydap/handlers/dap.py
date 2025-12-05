@@ -550,13 +550,11 @@ class SequenceProxy(object):
 
         # return a copy with the added constraints
         elif isinstance(key, pydap.handlers.lib.ConstraintExpression):
-            out.selection.extend(str(key).split("&"))
-
-        # slice data
-        else:
             if isinstance(key, int):
                 key = slice(key, key + 1)
             out.slice = combine_slices(self.slice, (key,))
+        else:
+            out.selection.extend(str(key).split("&"))
 
         return out
 
