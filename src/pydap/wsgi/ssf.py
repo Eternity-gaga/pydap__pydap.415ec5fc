@@ -178,8 +178,6 @@ def eval_function(dataset, function, functions):
 
     def parse(token):
         if FUNCTION.match(token):
-            return eval_function(dataset, token, functions)
-        else:
             try:
                 names = re.sub(r"\[.*?\]", "", str(token)).split(".")
                 return reduce(operator.getitem, [dataset] + names)
@@ -188,6 +186,8 @@ def eval_function(dataset, function, functions):
                     return ast.literal_eval(token)
                 except Exception:
                     return token
+        else:
+            return eval_function(dataset, token, functions)
 
     args = map(parse, tokenize(args))
     func = functions[name]
