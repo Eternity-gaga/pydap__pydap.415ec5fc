@@ -162,75 +162,24 @@ def _sequencetype(var):
 
 @dods.register(BaseType)
 def _basetype(var):
-    data = var.data
-
-    if not hasattr(data, "shape"):
-        data = np.asarray(data)
-
-    # Convert any numpy dtypes to numpy dtypes compatible
-    # with the DAP2 standard:
-    DAP2_dtype = DAP2_response_dtypemap(data.dtype)
-
-    if data.shape:
-        # pack length for arrays
-        length = np.prod(data.shape).astype(int)
-
-        # send length twice at the begining of an array...
-        factor = 2
-        if DAP2_dtype.char == "S":
-            # ... expcept for strings:
-            factor = 1
-        yield tostring_with_byteorder(
-            length, np.dtype(DAP2_ARRAY_LENGTH_NUMPY_TYPE)
-        ) * factor
-
-    # make data iterable; 1D arrays must be converted to 2D, since
-    # iteration over 1D yields scalars which are not properly cast to big
-    # endian
-    # This line was removed because endianness is now treated explicitly
-    # in tostring_with_byteorder()
-    # if len(data.shape) < 2:
-    #     data = data.reshape(1, -1)
-    # Only ensure that 0d arrays are iterable:
-    if len(data.shape) == 0:
-        data = data[np.newaxis]
-
-    # unsigned bytes are padded up to 4n
-    if DAP2_dtype == np.ubyte:
-        length = np.prod(data.shape).astype(int)
-        for block in data:
-            yield tostring_with_byteorder(block, DAP2_dtype)
-        yield (-length % 4) * b"\0"
-
-    # regular data
+    """TODO: Implement this function"""
+    if var.shape:
+        # For arrays, first yield the array length (8 bytes)
+        length = np.array([np.prod(var.shape)], dtype='>q')
+        yield length.tobytes()
+    
+    # Get DAP2-compatible dtype
+    dtype = DAP2_response_dtypemap(var.dtype)
+    
+    # Convert data to bytes with proper byte order
+    if var.shape:
+        # For arrays, use the data directly
+        data = var.data
     else:
-        # strings are also zero padded and preceeded by their length
-        if DAP2_dtype.char == "S":
-            for block in data:
-                for word in block.flat:
-                    length = len(word)
-                    yield tostring_with_byteorder(
-                        np.array(length), np.dtype(DAP2_ARRAY_LENGTH_NUMPY_TYPE)
-                    )
-                    # byteorder is not important for strings:
-                    if hasattr(word, "encode"):
-                        yield word.encode("ascii")
-                    elif hasattr(word, "tobytes"):
-                        yield word.tobytes()
-                    else:
-                        raise TypeError(
-                            "Could not convert word '{0}' to bytes".format(word)
-                        )
-                    yield (-length % 4) * b"\0"
-        else:
-            for block in data:
-                # Remember that DAP2_dtype is a
-                # numpy dtype that is compatible with the DAP2
-                # data model. This means that the dtype in
-                # DAP2_dtype is representable in DAP2 -- AND --
-                # the data in var can all be upconverted
-                # in a lossless manner to the dtype in DAP2_dtype.
-                yield tostring_with_byteorder(block, DAP2_dtype)
+        # For scalars, wrap in array
+        data = np.array([var.data])
+    
+    yield tostring_with_byteorder(data, dtype)
 
 
 def calculate_size(dataset):
