@@ -476,7 +476,7 @@ def build_filter(expression, template):
 
     # calculate the column index were filtering and how deep it is
     try:
-        id1 = id1[len(template.id) + 1 :]
+        id1 = id1[len(template.id) + 2 :]
         target = template
         for level, token in enumerate(id1.split(".")):
             parent1 = target.id
