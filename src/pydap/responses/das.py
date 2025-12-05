@@ -133,17 +133,20 @@ def get_type(values):
     several methods. Returns the DAP type as a string.
 
     """
-    if hasattr(values, "dtype"):
-        return NUMPY_TO_DAP2_TYPEMAP[values.dtype.char]
-    elif isinstance(values, str) or not isinstance(values, Iterable):
-        return type_convert(values)
-    else:
-        # if there are several values, they may have different types, so we
-        # need to convert all of them and use a precedence table
-        types = [type_convert(val) for val in values]
-        precedence = ["String", "Float64", "Int32"]
-        types.sort(key=precedence.index)
-        return types[0]
+    if isinstance(values, dict):
+        return "Structure"
+    
+    if isinstance(values, np.ndarray):
+        if values.dtype.kind in NUMPY_TO_DAP2_TYPEMAP:
+            return NUMPY_TO_DAP2_TYPEMAP[values.dtype.kind]
+        return "String"
+    
+    if isinstance(values, (list, tuple)):
+        if len(values) == 0:
+            return "String"
+        return get_type(values[0])
+    
+    return type_convert(values)
 
 
 def type_convert(obj):
