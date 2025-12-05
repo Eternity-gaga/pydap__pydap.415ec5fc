@@ -333,7 +333,7 @@ def fix_shorthand(projection, dataset):
     for var in projection:
         if len(var) == 1 and var[0][0] not in list(dataset.keys()):
             token, slice_ = var.pop(0)
-            for child in walk(dataset):
+            for child in walk(dataset)[1:]:
                 if token == unquote(child.name):
                     if var:
                         raise ConstraintExpressionError(
