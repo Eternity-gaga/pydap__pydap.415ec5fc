@@ -311,7 +311,6 @@ def safe_dmr_and_data(r, user_charset):
         import pickle
 
         picked_response = str(codecs.encode(pickle.dumps(r), "base64").decode())
-        header = "pickled response (base64)"
         logger.exception(
             header
             + ": \n ----BEGIN PICKLE----- \n %s \n -----END PICKLE-----"
