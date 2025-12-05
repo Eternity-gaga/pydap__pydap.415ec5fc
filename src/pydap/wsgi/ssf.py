@@ -122,12 +122,6 @@ class ServerSideFunctions(object):
                 else:
                     valid = op(data, other)
 
-                for sequence in walk(dataset, SequenceType):
-                    sequence.data = np.rec.fromrecords(
-                        [tuple(row) for row in sequence.iterdata()],
-                        names=list(sequence.keys()),
-                    )[valid]
-
         # now apply projection
         if projection:
             projection = fix_shorthand(projection, dataset)
@@ -136,15 +130,6 @@ class ServerSideFunctions(object):
 
             # apply non-function projection
             out = apply_projection(base, dataset)
-
-            # apply function projection
-            for call in func:
-                var = eval_function(dataset, call, self.functions)
-                for child in walk(var):
-                    parent = reduce(operator.getitem, [out] + child.id.split(".")[:-1])
-                    if child.name not in parent.keys():
-                        parent[child.name] = child
-                        break
             dataset = out
 
         # Return the original response (DDS, DAS, etc.)
