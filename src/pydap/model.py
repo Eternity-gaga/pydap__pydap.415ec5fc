@@ -365,10 +365,19 @@ class BaseType(DapType):
         return self._get_data_index()
 
     def _get_data_index(self, index=Ellipsis):
-        if self._is_string_dtype and isinstance(self._data, np.ndarray):
-            return np.vectorize(decode_np_strings)(self._data[index])
-        else:
-            return self._data[index]
+        """Return data from the underlying numpy array using the given index.
+    
+        Parameters
+        ----------
+        index : slice, int, tuple or Ellipsis
+            The index to use for slicing the data array.
+        
+        Returns
+        -------
+        numpy.ndarray
+            The sliced data from the underlying array.
+        """
+        return self.data[index]
 
     def _get_data(self):
         return self._data
