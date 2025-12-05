@@ -376,11 +376,7 @@ class BaseType(DapType):
     def _set_data(self, data):
         self._data = data
         if np.isscalar(data):
-            # Convert scalar data to
-            # numpy scalar, otherwise
-            # ``.dtype`` and ``.shape``
-            # methods will fail.
-            self._data = np.array(data)
+            pass
 
     data = property(_get_data, _set_data)
 
