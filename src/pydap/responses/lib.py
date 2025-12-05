@@ -69,17 +69,18 @@ class BaseResponse(object):
         return self
 
     def x_wsgiorg_parsed_response(self, type):
-        r"""Avoid serialization of datasets.
+        """Avoid serialization of datasets.
 
         This function will return the contained dataset if ``type`` is a
         ``pydap.model.DatasetType`` object. Based on this proposal:
 
-            http://wsgi.readthedocs.org/en/latest/specifications/ \
+            http://wsgi.readthedocs.org/en/latest/specifications/ \\
                     avoiding_serialization.html
 
         """
-        if type is DatasetType:
+        if isinstance(type, DatasetType):
             return self.dataset
+        return None
 
     def __iter__(self):
         raise NotImplementedError("Subclasses must implement __iter__")
