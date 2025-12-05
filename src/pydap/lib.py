@@ -382,6 +382,7 @@ class StreamReader(object):
     """Class to allow reading a `urllib3.HTTPResponse`."""
 
     def __init__(self, stream):
+        """Initialize the StreamReader with a stream and empty buffer."""
         self.stream = stream
         self.buf = bytearray()
 
