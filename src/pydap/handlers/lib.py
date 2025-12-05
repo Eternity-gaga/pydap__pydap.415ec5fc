@@ -134,10 +134,10 @@ class BaseHandler(object):
         except Exception:
             # should the exception be catched?
             if environ.get("x-wsgiorg.throw_errors"):
-                raise
-            else:
                 res = ErrorResponse(info=sys.exc_info())
                 return res(environ, start_response)
+            else:
+                raise
 
     def parse(self, projection, selection, buffer_size=BUFFER_SIZE):
         """Parse the constraint expression, returning a new dataset."""

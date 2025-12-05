@@ -192,6 +192,7 @@ class LazyVariable:
             return self.shape[0]
 
     def _getdims(self):
+        """Return the dimensions of the NetCDF variable."""
         return self.dimensions
 
 
