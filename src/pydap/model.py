@@ -475,6 +475,7 @@ class StructureType(DapType, Mapping):
 
         if key in self:
             del self[key]
+            self._visible_keys.remove(key)
         self._dict[key] = item
         # By default added keys are visible:
         self._visible_keys.append(key)
