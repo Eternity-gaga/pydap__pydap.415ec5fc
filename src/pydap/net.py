@@ -84,30 +84,34 @@ def get_response(req, application, verify=True):
     If verify=False, use the ssl library to temporarily disable
     ssl verification.
     """
-    if verify:
-        resp = req.get_response(application)
+    if application is not None:
+        return req.get_response(application)
     else:
-        # Here, we use monkeypatching. Webob does not provide a way
-        # to bypass SSL verification.
-        # This approach is never ideal but it appears to be the only option
-        # here.
-        # This only works in python 2.7 and >=3.5. Python 3.4
-        # does not require it because by default contexts are not
-        # verified.
+        # Create a new session
+        session = requests.Session()
+        
+        # Prepare the request
+        prepared = req.prepare()
+        
+        # Handle SSL verification
+        if not verify:
+            session.verify = False
+            # Also disable SSL warnings if verification is off
+            requests.packages.urllib3.disable_warnings()
+        
+        # Make the request
         try:
-            _create_default_https_ctx = ssl._create_default_https_context
-            _create_unverified_ctx = ssl._create_unverified_context
-            ssl._create_default_https_context = _create_unverified_ctx
-        except AttributeError:
-            _create_default_https_ctx = None
-
-        try:
-            resp = req.get_response(application)
-        finally:
-            if _create_default_https_ctx is not None:
-                # Restore verified context
-                ssl._create_default_https_context = _create_default_https_ctx
-    return resp
+            response = session.send(prepared)
+        except ssl.SSLError:
+            raise HTTPError("SSL verification failed")
+        
+        # Convert requests response to webob response
+        webob_response = Request.blank('/').get_response(application)
+        webob_response.status = response.status_code
+        webob_response.headers.update(response.headers)
+        webob_response.body = response.content
+        
+        return webob_response
 
 
 def create_request(url, session=None, timeout=DEFAULT_TIMEOUT, verify=True):
