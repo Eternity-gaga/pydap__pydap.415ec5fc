@@ -294,16 +294,6 @@ def main():  # pragma: no cover
     else:
         static = ("pydap.wsgi", "templates/static")
     app = StaticMiddleware(app, static)
-
-    # configure WSGI server
-    pydap_app = PyDapApplication(
-        app,
-        host=arguments["--bind"],
-        port=int(arguments["--port"]),
-        workers=arguments["--workers"],
-        threads=arguments["--threads"],
-        worker_class=arguments["--worker-class"],
-    )
     pydap_app.run()
 
 
