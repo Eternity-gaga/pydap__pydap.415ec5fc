@@ -535,20 +535,35 @@ def build_filter(expression, template):
         f = bool
 
         def recurse(row, tokens, target):
-            token = tokens.pop(0)
-
-            # return the filtered inner data
+            """Recursively traverse nested data to apply filtering at target level."""
             if not tokens:
-                return [col for col in row if op(a(col), b(col))]
-
-            # navigate inside the sequence
-            col = list(target.keys()).index(token)
-            target = target[col]
-
-            # modify data in place; we need to convert tuple to list
-            row = list(row)
-            row[col] = recurse(row[col], tokens, target)
-            return tuple(row)
+                return row
+    
+            token = tokens[0]
+            remaining_tokens = tokens[1:]
+    
+            # Get the index of the current token in the target structure
+            keys = list(target._all_keys())
+            col = keys.index(token)
+    
+            # Get the child target for the next level
+            child_target = target[token]
+    
+            if remaining_tokens:
+                # If there are more tokens, keep recursing
+                return tuple(
+                    IterData(
+                        recurse(col, remaining_tokens, child_target),
+                        child_target
+                    ) if isinstance(child_target, SequenceType) else col
+                    for col in row
+                )
+            else:
+                # At target level, apply the filtering
+                return tuple(
+                    IterData(col[col], child_target) if isinstance(child_target, SequenceType) else col
+                    for col in row
+                )
 
         def m(row):
             tokens = id1.split(".")
