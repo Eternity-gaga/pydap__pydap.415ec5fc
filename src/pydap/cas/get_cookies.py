@@ -66,49 +66,6 @@ def setup_session(
     if isinstance(full_url, list):
         url = full_url[0]
 
-    with warnings.catch_warnings():
-        if not verify:
-            # Catch warnings. It is assumed that the
-            # user that explicitly uses verify=False
-            # is either fully aware of the risks
-            # or cannot avoid the risks because of
-            # an improperly configured server.
-            # This error will usually occur with
-            # ESGF authentication.
-            for category in ssl_verify_categories:
-                warnings.filterwarnings("ignore", category=category)
-
-        response = soup_login(
-            session,
-            url,
-            username,
-            password,
-            username_field=username_field,
-            password_field=password_field,
-        )
-
-        # If there are further security levels.
-        # At the moment only used for CEDA OPENID:
-        if isinstance(full_url, list) and len(full_url) > 1:
-            for url in full_url[1:]:
-                response = soup_login(
-                    session,
-                    response.url,
-                    username,
-                    password,
-                    username_field=None,
-                    password_field=None,
-                )
-        response.close()
-
-        if check_url:
-            if username is not None and password is not None:
-                res = session.get(check_url, auth=(username, password))
-                if res.status_code == 401:
-                    res = session.get(res.url, auth=(username, password))
-                res.close()
-            raise_if_form_exists(check_url, session)
-
     if not verify:
         session.verify = verify_flag
     return session
