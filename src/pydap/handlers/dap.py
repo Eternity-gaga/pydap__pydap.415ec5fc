@@ -405,6 +405,7 @@ class BaseProxyDap2(object):
         return self[:] == other
 
     def __ne__(self, other):
+        """Return a boolean array indicating which elements are not equal to other."""
         return self[:] != other
 
     def __ge__(self, other):
