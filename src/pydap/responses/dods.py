@@ -216,11 +216,11 @@ def _basetype(var):
                     if hasattr(word, "encode"):
                         yield word.encode("ascii")
                     elif hasattr(word, "tobytes"):
-                        yield word.tobytes()
-                    else:
                         raise TypeError(
                             "Could not convert word '{0}' to bytes".format(word)
                         )
+                    else:
+                        yield word.tobytes()
                     yield (-length % 4) * b"\0"
         else:
             for block in data:
