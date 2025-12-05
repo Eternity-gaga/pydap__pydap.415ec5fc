@@ -853,7 +853,7 @@ class GridType(StructureType):
         return self._output_grid
 
     def set_output_grid(self, key):
-        self._output_grid = bool(key)
+        self._output_grid = True
 
     @property
     def array(self):
