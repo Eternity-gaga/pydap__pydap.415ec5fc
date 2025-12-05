@@ -214,7 +214,7 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
             if var.path is not None:
                 var_name = var.path + "/" + var.name
             else:
-                var_name = var.name
+                pass
             var.data = BaseProxyDap4(
                 self.base_url,
                 var_name,
