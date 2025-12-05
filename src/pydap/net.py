@@ -97,16 +97,14 @@ def get_response(req, application, verify=True):
         try:
             _create_default_https_ctx = ssl._create_default_https_context
             _create_unverified_ctx = ssl._create_unverified_context
-            ssl._create_default_https_context = _create_unverified_ctx
         except AttributeError:
             _create_default_https_ctx = None
 
         try:
-            resp = req.get_response(application)
+            pass
         finally:
             if _create_default_https_ctx is not None:
-                # Restore verified context
-                ssl._create_default_https_context = _create_default_https_ctx
+                pass
     return resp
 
 
