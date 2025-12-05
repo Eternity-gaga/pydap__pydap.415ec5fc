@@ -202,7 +202,7 @@ def open_dods_url(
     r = pydap.net.GET(url, application, session, timeout=timeout)
     pydap.net.raise_for_status(r)
 
-    dds, data = r.body.split(b"\nData:\n", 1)
+    dds, data = r.body.split(b"\nData:", 1)
     dds = dds.decode(r.content_encoding or "ascii")
     dataset = pydap.parsers.dds.dds_to_dataset(dds)
     stream = pydap.handlers.dap.StreamReader(BytesIO(data))
