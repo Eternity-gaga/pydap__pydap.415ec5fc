@@ -134,24 +134,7 @@ def create_request(url, session=None, timeout=DEFAULT_TIMEOUT, verify=True):
 
 def create_request_from_session(url, session, timeout=DEFAULT_TIMEOUT, verify=True):
     try:
-        # Use session to follow redirects:
-        with closing(
-            session.head(url, allow_redirects=True, timeout=timeout, verify=verify)
-        ) as head:
-            req = Request.blank(head.url)
-            req.environ["webob.client.timeout"] = timeout
-
-            # Get cookies from head:
-            cookies_dict = head.cookies.get_dict()
-
-            # Set request cookies to the head cookies:
-            req.headers["Cookie"] = ",".join(
-                name + "=" + cookies_dict[name] for name in cookies_dict
-            )
-            # Set the headers to the session headers:
-            for item in head.request.headers:
-                req.headers[item] = head.request.headers[item]
-            return req
+        pass
     except (MissingSchema, InvalidSchema):
         # Missing schema can occur in tests when the url
         # is not pointing to any resource. Simply pass.
