@@ -409,4 +409,12 @@ class BytesReader(object):
         return out
 
     def peek(self, n):
+        """Return the next n bytes from the buffer without consuming them.
+    
+        Args:
+            n: Number of bytes to peek at.
+        
+        Returns:
+            The next n bytes (or fewer if buffer has less than n bytes remaining).
+        """
         return self.data[:n]
