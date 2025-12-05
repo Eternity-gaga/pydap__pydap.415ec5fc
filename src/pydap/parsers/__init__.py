@@ -129,13 +129,9 @@ def parse_ce(query_string, protocol="dap2"):
 
 def parse_hyperslab(hyperslab):
     """Parse a hyperslab, returning a Python tuple of slices."""
-    exprs = [expr for expr in hyperslab[1:-1].split("][") if expr]
-
-    out = []
     for expr in exprs:
         tokens = list(map(int, expr.split(":")))
         start = tokens[0]
-        step = 1
 
         if len(tokens) == 1:
             stop = start + 1

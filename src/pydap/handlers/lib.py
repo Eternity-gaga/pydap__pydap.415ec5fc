@@ -316,13 +316,13 @@ class IterData(object):
         """Return Numpy dtype of the object."""
 
         def array_dtype(x, template):
-            if hasattr(template, "keys") and len(list(template.keys())) > 1:
+            if hasattr(template, "keys"):
                 peek = x
                 if isinstance(x, IterData):
                     peek = next(iter(x))
                 return np.dtype(
                     [
-                        (col, array_dtype(val, template[col]))
+                        (col, array_dtype(val, template))
                         for col, val in zip(template.keys(), peek)
                     ]
                 )
@@ -524,6 +524,14 @@ def build_filter(expression, template):
     if level == 0:
 
         def f(row):
+            """Filter function for outermost sequence filtering.
+    
+            Args:
+                row: The data row to be evaluated
+        
+            Returns:
+                bool: True if row should be included, False otherwise
+            """
             return op(a(row), b(row))
 
         def m(row):
