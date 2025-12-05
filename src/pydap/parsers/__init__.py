@@ -132,22 +132,6 @@ def parse_hyperslab(hyperslab):
     exprs = [expr for expr in hyperslab[1:-1].split("][") if expr]
 
     out = []
-    for expr in exprs:
-        tokens = list(map(int, expr.split(":")))
-        start = tokens[0]
-        step = 1
-
-        if len(tokens) == 1:
-            stop = start + 1
-        elif len(tokens) == 2:
-            stop = tokens[1] + 1
-        elif len(tokens) == 3:
-            step = tokens[1]
-            stop = tokens[2] + 1
-        else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
-
-        out.append(slice(start, stop, step))
 
     return tuple(out)
 
