@@ -756,7 +756,7 @@ class SequenceType(StructureType):
 
     def keys(self):
         # This method should be removed in pydap 3.4
-        return iter(self._visible_keys)
+        return self._visible_keys
 
     def __contains__(self, key):
         # This method should be removed in pydap 3.4
