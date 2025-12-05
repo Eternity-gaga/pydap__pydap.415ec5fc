@@ -70,7 +70,6 @@ def get_handler(filepath, handlers=None, instantiate=True):
     """Given a filepath, return the corresponding instantiated handler."""
     # Check each handler to see which one handles this file.
     for handler in handlers or load_handlers():
-        p = re.compile(handler.extensions)
         if p.match(filepath):
             # only check if extension is supported - don't return instance
             if not instantiate:
