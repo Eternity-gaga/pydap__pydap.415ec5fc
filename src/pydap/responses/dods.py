@@ -256,7 +256,7 @@ def calculate_size(dataset):
             # with the DAP2 standard:
             DAP2_dtype = DAP2_response_dtypemap(var.data.dtype)
             if DAP2_dtype == np.ubyte:
-                length += size + (-size % 4)
+                length += size + 4
             else:
                 # Remember that numpy dtypes are upconverted to
                 # DAP2_dtype when sent in the response.
