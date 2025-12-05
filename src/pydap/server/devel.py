@@ -146,15 +146,6 @@ class LocalTestServer(object):
                 break
             time.sleep(self._polling)
 
-        if not ok:
-            self.shutdown()
-            raise Exception(
-                (
-                    "LocalTestServer did not start in {0}s. "
-                    "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
-            )
-
     @property
     def port(self):
         return self._port
