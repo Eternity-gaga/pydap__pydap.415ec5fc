@@ -806,29 +806,19 @@ class GridType(StructureType):
         )
 
     def __getitem__(self, key):
-        # Return a child.
+        """Return either the array, a map, or a subset of the grid.
+
+        If key is a string, return the corresponding child (either the array or a map).
+        If key is a tuple of strings, return a new GridType with only those children.
+        """
         if isinstance(key, str):
             return self._getitem_string(key)
-
-        # Return a new `GridType` with part of the data.
         elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
-            out = self._getitem_string_tuple(key)
-            for var in out.children():
-                var.data = self[var.name].data
+            out = copy.copy(self)
+            out._visible_keys = list(key)
             return out
         else:
-            if not self.output_grid:
-                return self.array[key]
-
-            if not isinstance(key, tuple):
-                key = (key,)
-
-            out = copy.copy(self)
-            for var, slice_ in zip(out.children(), [key] + list(key)):
-                if type(self.data).__name__ == "BaseProxyDap4":
-                    pass
-                var.data = self[var.name].data[slice_]
-            return out
+            raise KeyError(key)
 
     @property
     def dtype(self):
