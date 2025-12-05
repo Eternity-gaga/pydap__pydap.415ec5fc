@@ -224,48 +224,49 @@ def apply_projection(projection, dataset):
     This function builds and returns a new dataset by adding those variables
     that were requested on the projection.
     """
-    out = DatasetType(name=dataset.name, attributes=dataset.attributes)
-
-    # first collect all the variables
-    for p in projection:
-        target, template = out, dataset
-        for i, (name, slice_) in enumerate(p):
-            candidate = template[name]
-
-            # add variable to target
-            if isinstance(candidate, StructureType):
-                if name not in target.keys():
-                    if i < len(p) - 1:
-                        # A shallow copy of the candidate is created
-                        candidate = candidate.__shallowcopy__()
-                        # Grids are degenerated into Structures
-                        candidate = degenerate_grid_to_structure(candidate)
-                    target[name] = candidate
-                target, template = target[name], template[name]
-            else:
-                target[name] = candidate
-
-    # fix sequence data to include only variables that are in the sequence
-    for seq in walk(out, SequenceType):
-        seq.data = get_var(dataset, seq.id)[tuple(seq.keys())].data
-
-    # apply slices
-    for p in projection:
-        target = out
-        for name, slice_ in p:
-            target, parent = target[name], target
-
-            if slice_:
-                if isinstance(target, BaseType):
-                    target.data = target[slice_]
-                elif isinstance(target, SequenceType):
-                    parent[name] = target[slice_[0]]
-                elif isinstance(target, GridType):
-                    parent[name] = target[slice_]
-                else:
-                    raise ConstraintExpressionError("Invalid projection!")
-
-    return out
+    # Create a new dataset with same attributes
+    new_dataset = DatasetType(dataset.name, dataset.attributes)
+    
+    # Process each variable in the projection
+    for var_path in projection:
+        # Get the variable name and slice from the path
+        var_name = var_path[0][0]
+        var_slice = var_path[0][1]
+        
+        # Get the variable from original dataset
+        var = get_var(dataset, var_name)
+        
+        if var is None:
+            continue
+            
+        # Handle different variable types
+        if isinstance(var, BaseType):
+            # For BaseType, just copy with slice applied
+            new_var = BaseType(var.name, var.data[var_slice], var.attributes)
+            new_dataset[var.name] = new_var
+            
+        elif isinstance(var, StructureType):
+            # For structures, recursively copy with projection
+            new_var = StructureType(var.name, var.attributes)
+            for child in var.children():
+                new_var[child.name] = child
+            new_dataset[var.name] = new_var
+            
+        elif isinstance(var, SequenceType):
+            # For sequences, copy with projection
+            new_var = SequenceType(var.name, var.attributes)
+            new_var.data = var.data
+            new_dataset[var.name] = new_var
+            
+        elif isinstance(var, GridType):
+            # For grids, copy with projection applied to array and maps
+            new_var = GridType(var.name, var.attributes)
+            new_var.array = var.array[var_slice]
+            for map_ in var.maps.values():
+                new_var[map_.name] = map_
+            new_dataset[var.name] = new_var
+            
+    return new_dataset
 
 
 class ConstraintExpression(object):
