@@ -71,26 +71,42 @@ class DapServer(object):
         Returns either a file download, directory listing or DAP response.
 
         """
-        path = os.path.abspath(os.path.join(self.path, *req.path_info.split("/")))
-
-        if not path.startswith(self.path):
+        # Get the path from the request and unquote it
+        path = unquote(req.path_info)
+    
+        # Join with the base path and get the absolute path
+        fullpath = os.path.abspath(os.path.join(self.path, path.lstrip('/')))
+    
+        # Security check: ensure the path is within our allowed directory
+        if not fullpath.startswith(self.path):
             return HTTPForbidden()
-        if path.endswith("catalog.xml"):
-            return self.index(os.path.dirname(path), req, catalog=True)
-        elif os.path.exists(path):
-            if os.path.isdir(path):
-                return self.index(path, req)
+    
+        # Check if the path exists
+        if not os.path.exists(fullpath):
+            return HTTPNotFound()
+    
+        # Handle directory requests
+        if os.path.isdir(fullpath):
+            # Check for catalog.xml request
+            if path.rstrip('/').endswith('catalog.xml'):
+                return self.index(fullpath, req, catalog=True)
+            return self.index(fullpath, req)
+    
+        # Handle file requests
+        if os.path.isfile(fullpath):
+            # Check if this is a DAP request (has a supported extension)
+            if supported(fullpath, self.handlers):
+                try:
+                    handler = get_handler(fullpath, self.handlers)
+                    return ServerSideFunctions(handler)(req)
+                except Exception:
+                    return HTTPForbidden()
             else:
-                return FileApp(path)
-
-        # strip DAP extension (``.das``, eg) and see if the file exists
-        base, ext = os.path.splitext(path)
-        if os.path.isfile(base):
-            req.environ["pydap.jinja2.environment"] = self.env
-            app = ServerSideFunctions(get_handler(base, self.handlers))
-            return req.get_response(app)
-        else:
-            return HTTPNotFound(comment=path)
+                # Serve the file directly
+                return FileApp(fullpath)(req)
+    
+        # Fallback to not found
+        return HTTPNotFound()
 
     def index(self, directory, req, catalog=False):
         """Return a directory listing."""
