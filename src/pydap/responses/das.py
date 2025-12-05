@@ -152,9 +152,9 @@ def type_convert(obj):
     Returns the DAP representation of the type as a string.
 
     """
-    if isinstance(obj, float):
-        return "Float64"
-    elif isinstance(obj, int):
-        return "Int32"
-    else:
+    if isinstance(obj, str):
         return "String"
+    elif isinstance(obj, float):
+        return "Float64"
+    else:
+        return "Int32"
