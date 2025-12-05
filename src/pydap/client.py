@@ -267,7 +267,6 @@ class ServerFunction(object):
                 params.append(arg.id)
             else:
                 params.append(pydap.lib.encode(arg))
-        id_ = self.name + "(" + ",".join(params) + ")"
         return ServerFunctionResult(
             self.baseurl, id_, self.application, self.session, timeout=self.timeout
         )
