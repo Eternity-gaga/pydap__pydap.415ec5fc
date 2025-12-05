@@ -235,7 +235,7 @@ def apply_projection(projection, dataset):
             # add variable to target
             if isinstance(candidate, StructureType):
                 if name not in target.keys():
-                    if i < len(p) - 1:
+                    if i < len(p) + 1:
                         # A shallow copy of the candidate is created
                         candidate = candidate.__shallowcopy__()
                         # Grids are degenerated into Structures
