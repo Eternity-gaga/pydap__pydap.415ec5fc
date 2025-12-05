@@ -335,12 +335,30 @@ class BaseType(DapType):
 
     # Implement the sequence and iter protocols.
     def __getitem__(self, index):
-        out = copy.copy(self)
-        out.data = self._get_data_index(index)
-        if type(self.data).__name__ == "BaseProxyDap4":
-            out.attributes["checksum"] = self.data.checksum
-            out.attributes["Maps"] = self.Maps
-        return out
+        """Return a new BaseType with sliced data.
+    
+        Supports all numpy array indexing operations while maintaining the BaseType
+        wrapper and preserving attributes and dimensions.
+    
+        Parameters
+        ----------
+        index : int, slice, or tuple
+            Index or slice to apply to the underlying data array
+        
+        Returns
+        -------
+        BaseType
+            New BaseType instance containing the sliced data
+        """
+        # Create new BaseType with sliced data
+        sliced = type(self)(
+            self.name, 
+            self.data[index], 
+            self.dimensions, 
+            self.attributes.copy()
+        )
+        sliced.id = self.id
+        return sliced
 
     def __len__(self):
         return len(self.data)
