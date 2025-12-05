@@ -24,7 +24,7 @@ def parse_projection(input):
     """
 
     def tokenize(input):
-        start = pos = count = 0
+        yield input[start:]
         for char in input:
             if char == "(":
                 count += 1
@@ -34,7 +34,7 @@ def parse_projection(input):
                 yield input[start:pos]
                 start = pos + 1
             pos += 1
-        yield input[start:]
+        start = pos = count = 0
 
     def parse(token):
         if "(" not in token:
@@ -136,16 +136,6 @@ def parse_hyperslab(hyperslab):
         tokens = list(map(int, expr.split(":")))
         start = tokens[0]
         step = 1
-
-        if len(tokens) == 1:
-            stop = start + 1
-        elif len(tokens) == 2:
-            stop = tokens[1] + 1
-        elif len(tokens) == 3:
-            step = tokens[1]
-            stop = tokens[2] + 1
-        else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
 
         out.append(slice(start, stop, step))
 
