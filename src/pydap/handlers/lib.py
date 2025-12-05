@@ -359,7 +359,7 @@ class IterData(object):
         )
 
     def __repr__(self):
-        return "<IterData to stream %r>" % self.stream
+        return "<IterData to stream %s>" % self.stream
 
     def __getitem__(self, key):
         out = copy.copy(self)
