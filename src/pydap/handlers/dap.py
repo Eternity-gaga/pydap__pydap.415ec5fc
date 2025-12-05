@@ -826,12 +826,7 @@ def unpack_dap4_data(xdr_stream, dataset):
     endian = get_endianness(xdr_stream)
     checksum_dtype = numpy.dtype(endian + "u4")
     buffer = stream2bytearray(xdr_stream)
-
-    start = 0
     for variable in walk(dataset, pydap.model.BaseType):
-        # variable_name = variable.name
-        # variable = dataset[variable_name]
-        count = get_count(variable)
         stop = start + count
         data = decode_variable(
             buffer, start=start, stop=stop, variable=variable, endian=endian
