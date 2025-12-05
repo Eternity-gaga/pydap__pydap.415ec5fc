@@ -476,7 +476,8 @@ class BaseProxyDap4(BaseProxyDap2):
         dataset = dmr_to_dataset(dmr)
         dataset = unpack_dap4_data(BytesReader(data), dataset)
 
-        self.checksum = dataset[self.id].attributes["checksum"]
+        if "checksum" in dataset[self.id].attributes:
+            self.checksum = dataset[self.id].attributes["checksum"]
         self.data = dataset[self.id].data
         return self.data
 
