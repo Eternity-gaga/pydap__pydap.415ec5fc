@@ -583,15 +583,7 @@ class DatasetType(StructureType):
                 if Np == 1:
                     return self[parts[0]]
                 else:
-                    for j in range(Np):
-                        key_c = ("/").join(parts[j:])
-                        splitted = key_c.split(".")
-                        if key_c in current.keys():
-                            return current[key_c]
-                        elif len(splitted) > 1 and splitted[0] in current.keys():
-                            return current[key_c]
-                        else:
-                            current = current[parts[j]]
+                    pass
             else:
                 splitted = key.split(".")
                 if len(splitted) > 1:
