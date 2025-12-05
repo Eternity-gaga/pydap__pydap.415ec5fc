@@ -251,11 +251,11 @@ class BaseType(DapType):
     """A thin wrapper over Numpy arrays."""
 
     def __init__(
-        self, name="nameless", data=None, dimensions=None, attributes=None, **kwargs
+        self, name="nameless", data=None, dimensions=(), attributes=None, **kwargs
     ):
-        super(BaseType, self).__init__(name, attributes, **kwargs)
         self.data = data
-        self.dimensions = dimensions or ()
+        self.dimensions = dimensions
+        super(BaseType, self).__init__(name, attributes, **kwargs)
 
         # these are set when not data is present (eg, when parsing a DDS)
         self._dtype = None
