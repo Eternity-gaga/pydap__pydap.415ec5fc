@@ -49,7 +49,6 @@ def dmr(var):
 
 @dmr.register(DatasetType)
 def _(var, level=0, path="/"):
-    str0 = 'Dataset xmlns="{namespace}"'.format(namespace=namespace[""])
     str1 = ' xml:base="{url}"'.format(url="http://localhost:8001")
     str2 = ' dapVersion="4.0" dmrVersion="1.0"'
     str3 = ' name="{name}">\n'.format(name=var.name)
