@@ -198,14 +198,10 @@ def fix_slice(slice_, shape):
     # convert `slice_` to a tuple
     if not isinstance(slice_, tuple):
         slice_ = (slice_,)
-
-    # expand Ellipsis and make `slice_` at least as long as `shape`
-    expand = len(shape) - len(slice_)
     out = []
     for s in slice_:
         if s is Ellipsis:
             out.extend((slice(None),) * (expand + 1))
-            expand = 0
         else:
             out.append(s)
     slice_ = tuple(out) + (slice(None),) * expand
@@ -223,7 +219,7 @@ def fix_slice(slice_, shape):
             if i is None:
                 i = 0
             elif i < 0:
-                i += n
+                pass
 
             j = s.stop
             if j is None or j > n:
