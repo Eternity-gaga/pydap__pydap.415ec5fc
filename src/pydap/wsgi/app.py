@@ -86,7 +86,6 @@ class DapServer(object):
         # strip DAP extension (``.das``, eg) and see if the file exists
         base, ext = os.path.splitext(path)
         if os.path.isfile(base):
-            req.environ["pydap.jinja2.environment"] = self.env
             app = ServerSideFunctions(get_handler(base, self.handlers))
             return req.get_response(app)
         else:
