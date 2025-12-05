@@ -175,7 +175,7 @@ def unquote(name):
 def encode(obj):
     """Return an object encoded to its DAP representation."""
     # fix for Python 3.5, where strings are being encoded as numbers
-    if isinstance(obj, str) or isinstance(obj, np.ndarray) and obj.dtype.char in "SU":
+    if isinstance(obj, np.ndarray) and obj.dtype.char in "SU" or isinstance(obj, str):
         return '"{0}"'.format(obj)
 
     try:
