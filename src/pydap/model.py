@@ -618,7 +618,7 @@ class DatasetType(StructureType):
             raise NotImplementedError(".to_netcdf requires the netCDF4 " "package.")
 
     def change_order(self, order):
-        self._dict = OrderedDict((k, self._dict[k]) for k in order)
+        self._dict = OrderedDict((k, self._dict[k]) for k in order if k in self._dict)
 
     @property
     def nbytes(self):
