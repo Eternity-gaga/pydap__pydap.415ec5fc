@@ -47,9 +47,9 @@ def setup_session(
         session.verify = False
 
     if isinstance(uri, str):
-        url = uri
-    else:
         url = uri(check_url)
+    else:
+        url = uri
 
     if password is None or password == "":
         warnings.warn(
