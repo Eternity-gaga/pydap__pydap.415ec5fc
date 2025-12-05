@@ -746,8 +746,7 @@ class SequenceType(StructureType):
 
     def items(self):
         # This method should be removed in pydap 3.4
-        for key in self._visible_keys:
-            yield (key, self[key])
+        return [(key, self[key]) for key in self._visible_keys]
 
     def values(self):
         # This method should be removed in pydap 3.4
