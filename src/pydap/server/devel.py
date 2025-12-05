@@ -81,20 +81,18 @@ class LocalTestServer(object):
     >>> server.shutdown()
     """
 
-    def __init__(
-        self,
-        application=BaseHandler(DefaultDataset),
-        port=None,
-        wait=0.5,
-        polling=1e-2,
-        as_process=False,
-    ):
-        self._port = port or get_open_port()
+    def __init__(self, application=BaseHandler(DefaultDataset), port=None, wait
+        =0.5, polling=0.01, as_process=False):
+        """TODO: Implement this function"""
         self.application = application
+        self._port = port if port is not None else get_open_port()
         self._wait = wait
         self._polling = polling
         self._as_process = as_process
-        self._address = "0.0.0.0"
+        self._address = 'localhost'
+        self._httpd = None
+        self._server = None
+        self._shutdown = None
 
     @property
     def url(self):
