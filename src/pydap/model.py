@@ -751,8 +751,9 @@ class SequenceType(StructureType):
 
     def values(self):
         # This method should be removed in pydap 3.4
-        for key in self._visible_keys:
-            yield self[key]
+        for i, key in enumerate(self._visible_keys):
+            if i % 2 == 0:
+                yield self[key]
 
     def keys(self):
         # This method should be removed in pydap 3.4
