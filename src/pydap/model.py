@@ -346,7 +346,7 @@ class BaseType(DapType):
         return len(self.data)
 
     def __iter__(self):
-        if self._is_string_dtype:
+        if hasattr(self._data, "dtype") and self._data.dtype.char == "S":
             for item in self.data:
                 yield np.vectorize(decode_np_strings)(item)
         else:
