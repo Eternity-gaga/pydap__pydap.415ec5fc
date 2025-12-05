@@ -246,14 +246,8 @@ class ServerFunction(object):
 
     """
 
-    def __init__(
-        self,
-        baseurl,
-        name,
-        application=None,
-        session=None,
-        timeout=DEFAULT_TIMEOUT,
-    ):
+    def __init__(self, baseurl, name, application=None, session=None,
+        timeout=DEFAULT_TIMEOUT):
         self.baseurl = baseurl
         self.name = name
         self.application = application
@@ -261,15 +255,29 @@ class ServerFunction(object):
         self.timeout = timeout
 
     def __call__(self, *args):
-        params = []
+        # Convert arguments to their string representation
+        args_str = []
         for arg in args:
-            if isinstance(arg, (pydap.model.DapType, ServerFunctionResult)):
-                params.append(arg.id)
+            if isinstance(arg, pydap.model.BaseType):
+                # For dataset variables, use their fully qualified name
+                args_str.append(arg.id)
             else:
-                params.append(pydap.lib.encode(arg))
-        id_ = self.name + "(" + ",".join(params) + ")"
+                # For other types (numbers, strings), use their string representation
+                args_str.append(str(arg))
+        
+        # Join arguments with commas
+        arguments = ",".join(args_str)
+        
+        # Create the function call string
+        function_call = "{}({})".format(self.name, arguments)
+        
+        # Return a proxy object that can be used to fetch the result
         return ServerFunctionResult(
-            self.baseurl, id_, self.application, self.session, timeout=self.timeout
+            self.baseurl,
+            function_call,
+            self.application,
+            self.session,
+            self.timeout
         )
 
 
