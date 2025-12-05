@@ -490,25 +490,6 @@ def build_filter(expression, template):
             '("{id}" is not a valid variable)'.format(expression=expression, id=id1)
         )
 
-    # if we're comparing two variables they must be on the same sequence, so
-    # ``parent1`` must be equal to ``parent2``
-    if id2.rsplit(".", 1)[0] == parent1:  # parent2 == parent1
-        keys = list(template._all_keys())
-        col = keys.index(id2.split(".")[-1])
-        b = operator.itemgetter(col)
-    else:
-        try:
-            value = ast.literal_eval(id2)
-
-            def b(row):
-                return value
-
-        except Exception:
-            raise ConstraintExpressionError(
-                'Invalid constraint expression: "{expression}" '
-                '("{id}" is not valid)'.format(expression=expression, id=id2)
-            )
-
     op = {
         "<": operator.lt,
         ">": operator.gt,
