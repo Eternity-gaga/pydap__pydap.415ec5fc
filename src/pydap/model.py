@@ -322,7 +322,7 @@ class BaseType(DapType):
         return self.data != other
 
     def __ge__(self, other):
-        return self.data >= other
+        return other >= self.data
 
     def __le__(self, other):
         return self.data <= other
