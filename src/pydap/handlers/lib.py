@@ -439,6 +439,7 @@ class IterData(object):
         return ConstraintExpression("%s>%s" % (self.template.id, right))
 
     def __lt__(self, other):
+        """Implement the less than operator for constraint expressions."""
         if isinstance(other, self.__class__):
             right = other.template.id
         else:
