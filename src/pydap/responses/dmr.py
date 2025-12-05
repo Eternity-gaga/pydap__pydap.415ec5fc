@@ -87,35 +87,38 @@ def _grouptype(var, level=0, path="/"):
 
 
 @dmr.register(BaseType)
-def _basetype(var, level=0, path="/"):
-    _ntype = var.dtype
-    _vartype = str(_ntype)[0].upper() + str(_ntype)[1:]
-    yield '{indent}<{type} name="{name}">\n'.format(
-        indent=level * INDENT,
-        type=_vartype,
-        name=var.name,
-    )
-    # get dimensions
+def _basetype(var, level=0, path='/'):
+    """TODO: Implement this function"""
     dims = var.dimensions
-    for dim in dims:
-        yield '{indent}<Dim name="{name}"/>\n'.format(
-            indent=(level + 1) * INDENT, name=path + dim
-        )
-    for key, value in var.attributes.items():
-        _type = type(value).__name__
+    if dims:
+        dim_str = ' dim="' + ' '.join(dims) + '"'
+    else:
+        dim_str = ''
+    
+    yield '{indent}<{type} name="{name}"{dims}>\n'.format(
+        indent=level * INDENT,
+        type=var.type.name.lower(),
+        name=var.name,
+        dims=dim_str
+    )
+    
+    # Handle attributes if any
+    for attr_name, attr_value in var.attributes.items():
         yield '{indent}<Attribute name="{name}" type="{type}">\n'.format(
-            indent=(level + 1) * INDENT, name=key, type=_type
+            indent=(level + 1) * INDENT,
+            name=attr_name,
+            type=attr_value.type.name.lower()
         )
-        yield "{indent}<Value>{val}</Value>\n".format(
-            indent=(level + 2) * INDENT, val=value
-        )
-        yield "{indent}</Attribute>\n".format(indent=(level + 1) * INDENT)
-    yield "{indent}</{type}>\n".format(indent=level * INDENT, type=_vartype)
-
-    # get maps
-    if "Maps" in var.attributes.keys():
-        Maps = var.Maps
-        for _map in Maps:
-            yield '{indent}<Map name="{name}">\n'.format(
-                indent=(level + 1) * INDENT, name=_map
+        for value in attr_value.value:
+            yield '{indent}<Value>{value}</Value>\n'.format(
+                indent=(level + 2) * INDENT,
+                value=value
             )
+        yield '{indent}</Attribute>\n'.format(
+            indent=(level + 1) * INDENT
+        )
+    
+    yield '{indent}</{type}>\n'.format(
+        indent=level * INDENT,
+        type=var.type.name.lower()
+    )
