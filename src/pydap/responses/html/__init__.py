@@ -94,9 +94,6 @@ class HTMLResponse(BaseResponse):
             if req.params[k] == "on":
                 tokens = [k]
                 i = 0
-                while "%s[%d]" % (k, i) in req.params:
-                    tokens.append("[%s]" % req.params["%s[%d]" % (k, i)])
-                    i += 1
                 projection.append("".join(tokens))
 
         # send to ASCII response
