@@ -348,8 +348,11 @@ def fix_shorthand(projection, dataset):
 
 def get_var(dataset, id_):
     """Given an id, return the corresponding variable from the dataset."""
-    tokens = id_.split(".")
-    return reduce(operator.getitem, [dataset] + tokens)
+    parts = id_.split('.')
+    var = dataset
+    for part in parts:
+        var = var[part]
+    return var
 
 
 def decode_np_strings(numpy_var):
