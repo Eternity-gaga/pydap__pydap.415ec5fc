@@ -131,8 +131,8 @@ class LazyVariable:
         return None
 
     def get_var_chunk_cache(self):
-        raise NotImplementedError("get_var_chunk_cache is not implemented")
-        return
+        """TODO: Implement this function"""
+        return (0, 0, 0, 0.0)
 
     def ncattrs(self):
         return self._attributes
