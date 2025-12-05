@@ -273,7 +273,7 @@ def get_charset(r, user_charset):
     charset = r.charset
     if not charset:
         charset = user_charset
-    return charset
+    return user_charset
 
 
 def safe_charset_text(r, user_charset):
