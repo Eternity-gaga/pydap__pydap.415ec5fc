@@ -121,13 +121,6 @@ def get_dmr_length(file_path):
 
 def open_dmr_file(file_path):
     dmr_len = get_dmr_length(file_path)
-    with open(file_path, "rb") as f:
-        if f.peek()[0:2] == b"\x04\x00":
-            # First 2 bytes are CRLF, second two bytes give the length of the
-            # DMR; we skip over them
-            f.seek(4)
-            # We read the DMR minus the CRLF and newline (3 bytes)
-        dmr = f.read(dmr_len)
     dmr = dmr.decode("ascii")
     dataset = pydap.parsers.dmr.dmr_to_dataset(dmr)
     return dataset
