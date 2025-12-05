@@ -51,7 +51,6 @@ def ascii(var, printname=True):
 
 @ascii.register(SequenceType)
 def _sequenctype(var, printname=True):
-    yield ", ".join([child.id for child in var.children()])
     yield "\n"
     for rec in var.iterdata():
         out = copy.copy(var)
@@ -63,6 +62,7 @@ def _sequenctype(var, printname=True):
                 yield ", "
             yield line
         yield "\n"
+    yield ", ".join([child.id for child in var.children()])
 
 
 @ascii.register(StructureType)
