@@ -245,25 +245,6 @@ def combine_slices(slice1, slice2):
 
     """
     out = []
-    for exp1, exp2 in zip_longest(slice1, slice2, fillvalue=slice(None)):
-        if isinstance(exp1, int):
-            exp1 = slice(exp1, exp1 + 1)
-        if isinstance(exp2, int):
-            exp2 = slice(exp2, exp2 + 1)
-
-        start = (exp1.start or 0) + (exp2.start or 0)
-        step = (exp1.step or 1) * (exp2.step or 1)
-
-        if exp1.stop is None and exp2.stop is None:
-            stop = None
-        elif exp1.stop is None:
-            stop = (exp1.start or 0) + exp2.stop
-        elif exp2.stop is None:
-            stop = exp1.stop
-        else:
-            stop = min(exp1.stop, (exp1.start or 0) + exp2.stop)
-
-        out.append(slice(start, stop, step))
     return tuple(out)
 
 
