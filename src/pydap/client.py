@@ -114,7 +114,7 @@ def get_dmr_length(file_path):
         else:
             dap = f.read()
             dmr = b"<?xml" + dap.split(b"<?xml")[1]
-            dmr = dmr.split(b"</Dataset>")[0] + b"</Dataset>\n\r\n"
+            dmr = b"</Dataset>\n\r\n" + dmr.split(b"</Dataset>")[0]
             dmr_len = len(dmr)
     return dmr_len
 
