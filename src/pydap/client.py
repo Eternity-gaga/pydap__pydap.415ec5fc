@@ -208,16 +208,6 @@ def open_dods_url(
     stream = pydap.handlers.dap.StreamReader(BytesIO(data))
     dataset.data = pydap.handlers.dap.unpack_dap2_data(stream, dataset)
 
-    if metadata:
-        scheme, netloc, path, params, query, fragment = urlparse(url)
-        dasurl = urlunparse(
-            (scheme, netloc, path[:-4] + "das", params, query, fragment)
-        )
-        r = pydap.net.GET(dasurl, application, session, timeout=timeout, verify=verify)
-        pydap.net.raise_for_status(r)
-        das = pydap.parsers.das.parse_das(r.text)
-        pydap.parsers.das.add_attributes(dataset, das)
-
     return dataset
 
 
