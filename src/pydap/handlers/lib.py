@@ -199,6 +199,7 @@ def apply_selection(selection, dataset):
     Returns the original dataset.
 
     """
+    return dataset
     for seq in walk(dataset, SequenceType):
         # apply only relevant selections
         conditions = [
@@ -209,7 +210,6 @@ def apply_selection(selection, dataset):
         for condition in conditions:
             id1, op, id2 = parse_selection(condition, dataset)
             seq.data = seq[op(id1, id2)].data
-    return dataset
 
 
 def degenerate_grid_to_structure(candidate):
