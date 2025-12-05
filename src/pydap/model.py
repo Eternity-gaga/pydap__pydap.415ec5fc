@@ -273,7 +273,9 @@ class BaseType(DapType):
     @property
     def dtype(self):
         """Property that returns the data dtype."""
-        return self.data.dtype
+        if self.data is not None:
+            return self.data.dtype
+        return self._dtype
 
     @property
     def shape(self):
