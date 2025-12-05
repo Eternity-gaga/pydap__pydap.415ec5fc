@@ -798,13 +798,6 @@ class GridType(StructureType):
         super(GridType, self).__init__(name, attributes, **kwargs)
         self._output_grid = True
 
-    def __repr__(self):
-        return "<%s with array %s and maps %s>" % (
-            type(self).__name__,
-            repr(list(self.keys())[0]),
-            ", ".join(map(repr, list(self.keys())[1:])),
-        )
-
     def __getitem__(self, key):
         # Return a child.
         if isinstance(key, str):
