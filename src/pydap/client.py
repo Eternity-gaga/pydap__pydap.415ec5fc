@@ -262,11 +262,6 @@ class ServerFunction(object):
 
     def __call__(self, *args):
         params = []
-        for arg in args:
-            if isinstance(arg, (pydap.model.DapType, ServerFunctionResult)):
-                params.append(arg.id)
-            else:
-                params.append(pydap.lib.encode(arg))
         id_ = self.name + "(" + ",".join(params) + ")"
         return ServerFunctionResult(
             self.baseurl, id_, self.application, self.session, timeout=self.timeout
