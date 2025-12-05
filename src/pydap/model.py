@@ -782,7 +782,7 @@ class SequenceType(StructureType):
             return out
 
     def __shallowcopy__(self):
-        out = type(self)(self.name, self.data, self.attributes.copy())
+        out = type(self)(self.name, self.attributes.copy())
         out.id = self.id
         return out
 
