@@ -195,13 +195,13 @@ class DapType(object):
 
     """
 
-    def __init__(self, name="nameless", attributes=None, **kwargs):
-        self.name = _quote(name)
-        self.attributes = attributes or {}
-        self.attributes.update(kwargs)
-
-        # Set the id to the name.
-        self._id = self.name
+    def __init__(self, name='nameless', attributes=None, **kwargs):
+        """Initialize the DapType with name, attributes, and other properties."""
+        self.name = name
+        self.attributes = attributes.copy() if attributes is not None else {}
+        self._id = name
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     def __repr__(self):
         return "DapType(%s)" % ", ".join(map(repr, [self.name, self.attributes]))
