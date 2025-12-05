@@ -483,11 +483,18 @@ class StructureType(DapType, Mapping):
         item.id = "%s.%s" % (self.id, item.name)
 
     def __delitem__(self, key):
-        del self._dict[key]
-        try:
-            self._visible_keys.remove(key)
-        except ValueError:
-            pass
+        """Delete an item from the structure.
+    
+        Parameters
+        ----------
+        key : str
+            The name of the item to be deleted.
+        """
+        quoted_key = _quote(key)
+        if quoted_key in self._visible_keys:
+            self._visible_keys.remove(quoted_key)
+        if quoted_key in self._dict:
+            del self._dict[quoted_key]
 
     def _get_data(self):
         return [var.data for var in self.children()]
