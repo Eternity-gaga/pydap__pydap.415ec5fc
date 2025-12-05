@@ -17,7 +17,7 @@ class DapError(Exception):
         return repr(self.value)
 
 
-class ClientError(DapError):
+class ClientError(Exception):
     """Generic error with the client."""
 
     pass
