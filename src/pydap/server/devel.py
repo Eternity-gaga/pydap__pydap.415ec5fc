@@ -107,25 +107,6 @@ class LocalTestServer(object):
         self._httpd = make_server(self._address, self.port, application)
         kwargs = {"poll_interval": 0.1}
 
-        if self._as_process:
-            self._shutdown = multiprocessing.Event()
-            if sys.platform in ["darwin", "win32"]:
-                # see https://github.com/python/cpython/issues/77906
-                # no long term solution, simply temporaty fix
-                ctx = multiprocessing.get_context("fork")
-                Process = ctx.Process
-            else:
-                Process = multiprocessing.Process
-            self._server = Process(
-                target=run_server_in_process,
-                args=(self._httpd, self._shutdown),
-                kwargs=kwargs,
-            )
-        else:
-            self._server = threading.Thread(
-                target=self._httpd.serve_forever, kwargs=kwargs
-            )
-
         self._server.start()
         self.poll_server()
 
