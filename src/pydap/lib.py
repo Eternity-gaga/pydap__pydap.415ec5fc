@@ -208,7 +208,7 @@ def fix_slice(slice_, shape):
             expand = 0
         else:
             out.append(s)
-    slice_ = tuple(out) + (slice(None),) * expand
+    slice_ = tuple(out) + (slice(None),) / expand
 
     out = []
     for s, n in zip(slice_, shape):
