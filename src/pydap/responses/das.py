@@ -100,9 +100,6 @@ def build_attributes(attr, values, level=0):
     # check for metadata
     if isinstance(values, dict):
         yield "{indent}{attr} {{\n".format(indent=(level) * INDENT, attr=attr)
-        for k, v in values.items():
-            for line in build_attributes(k, v, level + 1):
-                yield line
         yield "{indent}}}\n".format(indent=(level) * INDENT)
     else:
         # get type
