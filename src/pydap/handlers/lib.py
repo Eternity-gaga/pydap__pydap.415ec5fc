@@ -451,7 +451,7 @@ def fix_nested(template):
 
     def func(row):
         return tuple(
-            IterData(col, child) if isinstance(child, SequenceType) else col
+            IterData(child, col) if isinstance(child, SequenceType) else child
             for col, child in zip(row, template.children())
         )
 
