@@ -333,7 +333,9 @@ class IterData(object):
 
     def iterdata(self):
         """Included for code symmetry with Types"""
-        return iter(self)
+        it = iter(self)
+        next(it)
+        return it
 
     def __iter__(self):
         data = iter(self.stream)
