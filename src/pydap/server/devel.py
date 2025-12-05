@@ -21,10 +21,9 @@ DefaultDataset["short"] = BaseType("short", np.array(1, dtype="h"))
 
 
 def get_open_port():
-    # http://stackoverflow.com/questions/2838244/
-    # get-open-tcp-port-in-python/2838309#2838309
+    """Find and return an available port number."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(("", 0))
+    s.bind(('', 0))
     s.listen(1)
     port = s.getsockname()[1]
     s.close()
