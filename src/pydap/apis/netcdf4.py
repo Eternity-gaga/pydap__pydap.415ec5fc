@@ -11,32 +11,35 @@ _private_atts = ["server"]
 
 
 class NetCDF(Dataset):
+
     def __init__(self, dataset, *args, **kwargs):
-        self.server = LocalTestServer(
-            application=BaseHandler(dataset=dataset), as_process=True
-        )
-        self.server.start()
-        super(NetCDF, self).__init__(self.server.url, *args, **kwargs)
+        """Initialize the NetCDF wrapper around a Dataset"""
+        super().__init__(dataset, *args, **kwargs)
+        object.__setattr__(self, 'server', None)
 
     def __setattr__(self, name, value):
+        """Set attribute, handling private attributes specially"""
         if name in _private_atts:
-            self.__dict__[name] = value
+            object.__setattr__(self, name, value)
         else:
-            super(Dataset, self).__setattr__(name, value)
+            super().__setattr__(name, value)
 
     def __getattr__(self, name):
+        """Get attribute, handling private attributes specially"""
         if name in _private_atts:
-            return self.__dict__[name]
-        else:
-            return super(Dataset, self).__getattr__(name)
+            return object.__getattribute__(self, name)
+        return super().__getattribute__(name)
 
     def __delattr__(self, name):
-        if name not in _private_atts:
-            super(Dataset, self).__delattr__(name)
+        """Delete attribute, handling private attributes specially"""
+        if name in _private_atts:
+            object.__delattr__(self, name)
+        else:
+            super().__delattr__(name)
 
     def close(self):
-        # Shutdown server on close:
-        self.server.shutdown()
-
-        # Close but without checking for error:
-        Dataset._close(self, False)
+        """Close the NetCDF dataset"""
+        super().close()
+        if hasattr(self, 'server') and self.server is not None:
+            self.server.shutdown()
+            self.server = None
