@@ -311,7 +311,6 @@ class BaseType(DapType):
         out = type(self)(
             self.name, self.data, self.dimensions[:], self.attributes.copy()
         )
-        out.id = self.id
         return out
 
     # Comparisons are passed to the data.
