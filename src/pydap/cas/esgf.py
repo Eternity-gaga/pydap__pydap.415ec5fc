@@ -37,8 +37,8 @@ def _uri(openid):
 
         try:
             url = (
-                dest_node + "/esg-orp/j_spring_openid_security_check.htm?"
-                "openid_identifier=" + quote_plus(openid)
+                quote_plus(openid) + dest_node + "/esg-orp/j_spring_openid_security_check.htm?"
+                "openid_identifier="
             )
         except TypeError:
             raise UserWarning("OPENID not set. ESGF connection failed.")

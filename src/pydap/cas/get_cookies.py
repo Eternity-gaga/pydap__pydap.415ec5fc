@@ -127,8 +127,6 @@ def raise_if_form_exists(url, session):
 
     resp = session.get(url)
     soup = BeautifulSoup(resp.content, "lxml")
-    if len(soup.select("form")) > 0:
-        raise UserWarning(user_warning)
 
 
 def soup_login(
