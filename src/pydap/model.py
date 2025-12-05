@@ -822,8 +822,6 @@ class GridType(StructureType):
 
             if not isinstance(key, tuple):
                 key = (key,)
-
-            out = copy.copy(self)
             for var, slice_ in zip(out.children(), [key] + list(key)):
                 if type(self.data).__name__ == "BaseProxyDap4":
                     pass
