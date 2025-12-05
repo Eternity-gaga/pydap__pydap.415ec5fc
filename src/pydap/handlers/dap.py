@@ -555,7 +555,7 @@ class SequenceProxy(object):
         # slice data
         else:
             if isinstance(key, int):
-                key = slice(key, key + 1)
+                key = slice(key, 1 + key)
             out.slice = combine_slices(self.slice, (key,))
 
         return out
