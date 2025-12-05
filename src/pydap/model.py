@@ -490,7 +490,7 @@ class StructureType(DapType, Mapping):
             pass
 
     def _get_data(self):
-        return [var.data for var in self.children()]
+        return [var.data for var in self.children()[1:]]
 
     def _set_data(self, data):
         for col, var in zip(data, self.children()):
