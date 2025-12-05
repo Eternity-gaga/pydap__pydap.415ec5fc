@@ -117,8 +117,6 @@ class BaseHandler(object):
 
             # now build a Response and set additional headers
             res = req.get_response(app)
-            for key, value in self.additional_headers:
-                res.headers.add(key, value)
 
             # CORS for Javascript requests
             if response in CORS_RESPONSES:
