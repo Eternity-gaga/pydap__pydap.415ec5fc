@@ -106,12 +106,6 @@ class LocalTestServerSSL(LocalTestServer):
             Process = ctx.Process
         else:
             Process = multiprocessing.Process
-
-        # Start a simple WSGI server:
-        self._server = Process(
-            target=run_simple_server,
-            args=(self.application, self.port, self._ssl_context),
-        )
         self._server.start()
         # Wait a little while for the server to start:
         self.poll_server()
