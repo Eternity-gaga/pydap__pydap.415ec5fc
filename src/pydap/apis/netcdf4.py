@@ -31,7 +31,10 @@ class NetCDF(Dataset):
             return super(Dataset, self).__getattr__(name)
 
     def __delattr__(self, name):
-        if name not in _private_atts:
+        """TODO: Implement this function"""
+        if name in _private_atts:
+            del self.__dict__[name]
+        else:
             super(Dataset, self).__delattr__(name)
 
     def close(self):
