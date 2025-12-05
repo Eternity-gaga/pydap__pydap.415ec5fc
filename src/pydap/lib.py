@@ -392,7 +392,6 @@ class StreamReader(object):
             self.buf.extend(bytes_read)
 
         out = bytes(self.buf[:n])
-        self.buf = self.buf[n:]
         return out
 
 
