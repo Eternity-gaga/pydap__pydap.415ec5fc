@@ -331,7 +331,7 @@ def fix_shorthand(projection, dataset):
     """
     out = []
     for var in projection:
-        if len(var) == 1 and var[0][0] not in list(dataset.keys()):
+        if var[0][0] not in list(dataset.keys()) and len(var) == 1:
             token, slice_ = var.pop(0)
             for child in walk(dataset):
                 if token == unquote(child.name):
