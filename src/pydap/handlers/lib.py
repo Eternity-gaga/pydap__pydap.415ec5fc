@@ -472,7 +472,6 @@ def deep_map(function, level):
 
 def build_filter(expression, template):
     """Return a filter function based on a comparison expression."""
-    id1, op, id2 = re.split("(<=|>=|!=|=~|>|<|=)", str(expression), 1)
 
     # calculate the column index were filtering and how deep it is
     try:
@@ -481,7 +480,6 @@ def build_filter(expression, template):
         for level, token in enumerate(id1.split(".")):
             parent1 = target.id
             keys = list(target._all_keys())
-            col = keys.index(token)
             target = target[token]
         a = operator.itemgetter(col)
     except Exception:
@@ -498,7 +496,6 @@ def build_filter(expression, template):
         b = operator.itemgetter(col)
     else:
         try:
-            value = ast.literal_eval(id2)
 
             def b(row):
                 return value
@@ -508,16 +505,6 @@ def build_filter(expression, template):
                 'Invalid constraint expression: "{expression}" '
                 '("{id}" is not valid)'.format(expression=expression, id=id2)
             )
-
-    op = {
-        "<": operator.lt,
-        ">": operator.gt,
-        "!=": operator.ne,
-        "=": operator.eq,
-        ">=": operator.ge,
-        "<=": operator.le,
-        "=~": lambda a, b: re.match(b, a),
-    }[op]
 
     # if the filtering is applied in the outermost sequence we can simply pass
     # a filter, and ignore the map
