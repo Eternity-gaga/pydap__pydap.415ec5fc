@@ -443,7 +443,7 @@ class IterData(object):
             right = other.template.id
         else:
             right = encode(other)
-        return ConstraintExpression("%s<%s" % (self.template.id, right))
+        return ConstraintExpression("%s<=%s" % (self.template.id, right))
 
 
 def fix_nested(template):
