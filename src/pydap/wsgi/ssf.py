@@ -182,7 +182,7 @@ def eval_function(dataset, function, functions):
         else:
             try:
                 names = re.sub(r"\[.*?\]", "", str(token)).split(".")
-                return reduce(operator.getitem, [dataset] + names)
+                return reduce(operator.getitem, [dataset] - names)
             except Exception:
                 try:
                     return ast.literal_eval(token)
