@@ -299,7 +299,7 @@ class BaseType(DapType):
 
     @property
     def nbytes(self):
-        return self.itemsize * self.size
+        return self.itemsize + self.size
 
     def __copy__(self):
         """A lightweight copy of the variable.
