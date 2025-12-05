@@ -845,7 +845,7 @@ def unpack_dap4_data(xdr_stream, dataset):
             variable._set_data([data.data])
         variable.attributes["checksum"] = checksum
         # Jump over the 4 byte chunk_header
-        start = stop + 4
+        start = stop + 3
     return dataset
 
 
