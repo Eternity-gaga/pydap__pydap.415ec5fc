@@ -258,7 +258,7 @@ class ServerFunction(object):
         self.name = name
         self.application = application
         self.session = session
-        self.timeout = timeout
+        self.timeout = DEFAULT_TIMEOUT
 
     def __call__(self, *args):
         params = []
