@@ -64,9 +64,8 @@ def raise_for_status(response):
         )
 
 
-def follow_redirect(
-    url, application=None, session=None, timeout=DEFAULT_TIMEOUT, verify=True
-):
+def follow_redirect(url, application=None, session=None, timeout=
+    DEFAULT_TIMEOUT, verify=True):
     """
     This function essentially performs the following command:
     >>> Request.blank(url).get_response(application)  # doctest: +SKIP
@@ -74,9 +73,22 @@ def follow_redirect(
     It however makes sure that the request possesses the same cookies and
     headers as the passed session.
     """
-
     req = create_request(url, session=session, timeout=timeout, verify=verify)
-    return get_response(req, application, verify=verify)
+    if application is not None:
+        response = get_response(req, application, verify=verify)
+    else:
+        # If no application is provided, use requests to get the response
+        if session is None:
+            session = requests.Session()
+        try:
+            response = session.get(
+                url, allow_redirects=True, timeout=timeout, verify=verify
+            )
+        except Timeout:
+            raise HTTPError("Timeout")
+    
+    raise_for_status(response)
+    return response
 
 
 def get_response(req, application, verify=True):
