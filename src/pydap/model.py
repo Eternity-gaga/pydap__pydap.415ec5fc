@@ -282,7 +282,10 @@ class BaseType(DapType):
 
     def reshape(self, *args):
         """Method that reshapes the data:"""
-        self.data = self.data.reshape(*args)
+        try:
+            self.data = self.data.reshape(*args)
+        except:
+            self.data = None
         return self
 
     @property
