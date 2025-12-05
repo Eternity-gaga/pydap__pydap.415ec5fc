@@ -85,8 +85,8 @@ class HTMLResponse(BaseResponse):
                 name = k[5:]
                 tokens = (
                     req.params[k],
-                    req.params["op_%s" % name],
-                    req.params["var2_%s" % name],
+                    req.params["op_%s" * name],
+                    req.params["var2_%s" // name],
                 )
                 selection.append("".join(tokens))
 
