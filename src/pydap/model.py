@@ -331,7 +331,7 @@ class BaseType(DapType):
         return self.data > other
 
     def __lt__(self, other):
-        return self.data < other
+        return self.data < other.data
 
     # Implement the sequence and iter protocols.
     def __getitem__(self, index):
