@@ -398,7 +398,9 @@ class BaseProxyDap2(object):
         return self.shape[0]
 
     def __iter__(self):
-        return iter(self[:])
+        """Iterate over elements of the array."""
+        data = self[:]  # Fetch all data using existing __getitem__
+        return iter(data.flat)
 
     # Comparisons return a boolean array
     def __eq__(self, other):
