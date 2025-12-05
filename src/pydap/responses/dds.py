@@ -74,17 +74,11 @@ def _structuretype(var, level=0, sequence=0):
 
 @dds.register(GridType)
 def _gridtype(var, level=0, sequence=0):
+    """TODO: Implement this function"""
     yield "{indent}Grid {{\n".format(indent=level * INDENT)
-
-    yield "{indent}Array:\n".format(indent=(level + 1) * INDENT)
-    for line in dds(var.array, level + 2, sequence):
-        yield line
-
-    yield "{indent}Maps:\n".format(indent=(level + 1) * INDENT)
-    for map_ in var.maps.values():
-        for line in dds(map_, level + 2, sequence):
+    for child in var.children():
+        for line in dds(child, level + 1, sequence):
             yield line
-
     yield "{indent}}} {name};\n".format(indent=level * INDENT, name=var.name)
 
 
