@@ -521,9 +521,18 @@ class SequenceProxy(object):
         return self.template.dtype
 
     def __repr__(self):
-        return "SequenceProxy(%s)" % ", ".join(
-            map(repr, [self.baseurl, self.template, self.selection, self.slice])
-        )
+        """Return a string representation of the SequenceProxy object."""
+        parts = [
+            f"baseurl={repr(self.baseurl)}",
+            f"template={repr(self.template)}",
+            f"selection={repr(self.selection)}",
+            f"slice={repr(self.slice)}",
+        ]
+        if self.application:
+            parts.append(f"application={repr(self.application)}")
+        if self.session:
+            parts.append(f"session={repr(self.session)}")
+        return f"SequenceProxy({', '.join(parts)})"
 
     def __copy__(self):
         """Return a lightweight copy of the object."""
