@@ -43,9 +43,19 @@ def DAP2_response_dtypemap(dtype):
 
 
 def tostring_with_byteorder(x, dtype):
-    order = dtype.byteorder
-    _var = x.astype(dtype.str)
-    return _var.view(_var.dtype.newbyteorder(order)).tobytes()
+    """Convert numpy array to bytes with big-endian byte order.
+    
+    Args:
+        x: numpy array or scalar to convert
+        dtype: target dtype for conversion (must be DAP2-compatible)
+        
+    Returns:
+        bytes representation of the array in big-endian order
+    """
+    x = np.asarray(x, dtype=dtype)
+    if x.dtype.byteorder not in ('=', '|', '>'):
+        x = x.astype(x.dtype.newbyteorder('>'))
+    return x.tobytes()
 
 
 class DODSResponse(BaseResponse):
