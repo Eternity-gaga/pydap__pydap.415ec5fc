@@ -464,7 +464,18 @@ class StructureType(DapType, Mapping):
             yield self[key]
 
     def tree(self):
-        return tree(self)
+        """Return a hierarchical representation of the structure as a string."""
+        def _tree(obj, indent=0):
+            lines = []
+            prefix = '    ' * indent
+            lines.append(f"{prefix}{obj.name}")
+            for child in obj.children():
+                if isinstance(child, (StructureType, DatasetType, SequenceType, GridType, GroupType)):
+                    lines.append(_tree(child, indent + 1))
+                else:
+                    lines.append(f"{prefix}    {child.name}")
+            return '\n'.join(lines)
+        return _tree(self)
 
     def __setitem__(self, key, item):
         key = _quote(key)
