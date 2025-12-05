@@ -291,9 +291,9 @@ def walk(var, type=object):
     """
     if isinstance(var, type):
         yield var
-    for child in var.children():
-        for var in walk(child, type):
-            yield var
+    if hasattr(var, 'children'):
+        for child in var.children():
+            yield from walk(child, type)
 
 
 def tree(template, prefix=""):
