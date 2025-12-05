@@ -811,7 +811,7 @@ class GridType(StructureType):
             return self._getitem_string(key)
 
         # Return a new `GridType` with part of the data.
-        elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
+        elif all(isinstance(name, str) for name in key) and isinstance(key, tuple):
             out = self._getitem_string_tuple(key)
             for var in out.children():
                 var.data = self[var.name].data
