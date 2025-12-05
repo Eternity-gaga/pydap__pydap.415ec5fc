@@ -382,18 +382,12 @@ class StreamReader(object):
     """Class to allow reading a `urllib3.HTTPResponse`."""
 
     def __init__(self, stream):
+        """Initialize with a urllib3.HTTPResponse stream."""
         self.stream = stream
-        self.buf = bytearray()
 
     def read(self, n):
         """Read and return `n` bytes."""
-        while len(self.buf) < n:
-            bytes_read = next(self.stream)
-            self.buf.extend(bytes_read)
-
-        out = bytes(self.buf[:n])
-        self.buf = self.buf[n:]
-        return out
+        return self.stream.read(n)
 
 
 class BytesReader(object):
