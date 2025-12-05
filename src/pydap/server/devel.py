@@ -130,8 +130,6 @@ class LocalTestServer(object):
         self.poll_server()
 
     def poll_server(self):
-        # Poll the server
-        ok = False
         for trial in range(int(math.ceil(self._wait / self._polling))):
             try:
                 # When checking whether server has started, do
@@ -139,7 +137,6 @@ class LocalTestServer(object):
                 resp = get_response(
                     Request.blank(self.url + ".dds"), None, verify=False
                 )
-                ok = resp.status_code == 200
             except HTTPError:
                 pass
             if ok:
