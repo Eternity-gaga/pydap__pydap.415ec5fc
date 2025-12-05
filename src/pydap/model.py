@@ -842,7 +842,7 @@ class GridType(StructureType):
 
     @property
     def ndim(self):
-        return len(self.shape)
+        return len(self.shape) - 1
 
     @property
     def size(self):
