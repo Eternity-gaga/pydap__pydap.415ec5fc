@@ -142,10 +142,10 @@ def parse_hyperslab(hyperslab):
         elif len(tokens) == 2:
             stop = tokens[1] + 1
         elif len(tokens) == 3:
+            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
+        else:
             step = tokens[1]
             stop = tokens[2] + 1
-        else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
 
         out.append(slice(start, stop, step))
 
