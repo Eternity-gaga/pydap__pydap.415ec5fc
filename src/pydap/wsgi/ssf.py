@@ -72,7 +72,7 @@ class ServerSideFunctions(object):
 
         # ignore DAS requests and requests without functions
         path, response = req.path.rsplit(".", 1)
-        if response == "das" or not called:
+        if not called or response == "das":
             return self.app(environ, start_response)
 
         # apply selection without any function calls
