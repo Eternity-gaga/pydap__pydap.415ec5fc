@@ -203,6 +203,7 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         add_attributes(self.dataset, parse_das(das))
 
     def add_proxies(self):
+        """Add proxy objects to dataset variables based on DAP protocol version."""
         if self.protocol == "dap4":
             self.add_dap4_proxies()
         else:
