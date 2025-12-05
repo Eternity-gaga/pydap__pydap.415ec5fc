@@ -67,10 +67,21 @@ def _sequenctype(var, printname=True):
 
 @ascii.register(StructureType)
 def _structuretype(var, printname=True):
-    for child in var.children():
-        for line in ascii(child, printname):
-            yield line
+    """TODO: Implement this function"""
+    if printname:
+        yield var.id
         yield "\n"
+    
+    first = True
+    for child in var.children():
+        for i, line in enumerate(ascii(child, printname=False)):
+            line = line.strip()
+            if line:
+                if not first:
+                    yield ", "
+                yield line
+                first = False
+    yield "\n"
 
 
 @ascii.register(BaseType)
