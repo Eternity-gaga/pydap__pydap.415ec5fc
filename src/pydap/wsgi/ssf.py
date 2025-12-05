@@ -44,7 +44,7 @@ def load_functions():
     return base_dict
 
 
-class ServerSideFunctions(object):
+class ServerSideFunctions():
     """A WebOb based middleware for handling server-side function calls.
 
     The middleware works by removing function calls from the request,
