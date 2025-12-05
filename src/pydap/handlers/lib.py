@@ -279,7 +279,8 @@ class ConstraintExpression(object):
         self.value = value
 
     def __str__(self):
-        return str(self.value)
+        """Return the string representation of the constraint expression."""
+        return self.value
 
     def __and__(self, other):
         """Join two CEs together, returning a new object."""
