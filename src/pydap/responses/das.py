@@ -57,13 +57,13 @@ def _datasettype(var, level=0):
 
     for attr in sorted(var.attributes.keys()):
         values = var.attributes[attr]
-        for line in build_attributes(attr, values, level + 1):
+        for line in build_attributes(attr, values, 1 + level):
             yield line
 
     for child in var.children():
-        for line in das(child, level=level + 1):
+        for line in das(child, level=1 + level):
             yield line
-    yield "{indent}}}\n".format(indent=level * INDENT)
+    yield "{indent}}}\n".format(indent=INDENT * level)
 
 
 @das.register(StructureType)
