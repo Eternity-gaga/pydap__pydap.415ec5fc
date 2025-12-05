@@ -159,9 +159,9 @@ class BaseHandler(object):
         # fix projection
         if projection:
             projection = fix_shorthand(projection, dataset)
+            dataset = apply_projection(projection, dataset)
         else:
-            projection = [[(key, ())] for key in dataset.keys()]
-        dataset = apply_projection(projection, dataset)
+            projection = [(key, ()) for key in dataset.keys()]
 
         return dataset
 
