@@ -261,8 +261,6 @@ class CSVData(IterData):
             with open(self.filepath, "r") as fp:
                 reader = csv.reader(fp, quoting=csv.QUOTE_NONNUMERIC)
                 next(reader)  # consume var names
-                for row in reader:
-                    yield row
         except Exception as exc:
             message = "Unable to open file {filepath}: {exc}".format(
                 filepath=self.filepath, exc=exc
