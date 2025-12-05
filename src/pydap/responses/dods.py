@@ -167,16 +167,9 @@ def _basetype(var):
     if not hasattr(data, "shape"):
         data = np.asarray(data)
 
-    # Convert any numpy dtypes to numpy dtypes compatible
-    # with the DAP2 standard:
-    DAP2_dtype = DAP2_response_dtypemap(data.dtype)
-
     if data.shape:
         # pack length for arrays
         length = np.prod(data.shape).astype(int)
-
-        # send length twice at the begining of an array...
-        factor = 2
         if DAP2_dtype.char == "S":
             # ... expcept for strings:
             factor = 1
