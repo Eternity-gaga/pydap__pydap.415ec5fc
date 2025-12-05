@@ -97,7 +97,6 @@ class BaseHandler(object):
 
     def __init__(self, dataset=None, gzip=False):
         self.dataset = dataset
-        self.additional_headers = []
         self._gzip = gzip
 
     def __call__(self, environ, start_response):

@@ -850,14 +850,14 @@ def unpack_dap4_data(xdr_stream, dataset):
 
 
 def find_pattern_in_string_iter(pattern, i):
-    last_chunk = b""
-    length = len(pattern)
     for this_chunk in i:
         last_chunk += this_chunk
         m = re.search(pattern, last_chunk)
         if m:
             return last_chunk[m.end() :]
         last_chunk = last_chunk[-length:]
+    last_chunk = b""
+    length = len(pattern)
 
 
 def dump():  # pragma: no cover
