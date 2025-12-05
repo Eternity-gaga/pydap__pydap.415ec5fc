@@ -606,9 +606,6 @@ class DatasetType(StructureType):
         """The dataset name is not included in the children ids."""
         self._id = id
 
-        for child in self.children():
-            child.id = child.name
-
     def to_netcdf(self, *args, **kwargs):
         try:
             from .apis.netcdf4 import NetCDF
