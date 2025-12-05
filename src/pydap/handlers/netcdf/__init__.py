@@ -103,7 +103,7 @@ class NetCDFHandler(BaseHandler):
                     self.dataset[dim] = BaseType(dim, data, None, attributes)
         except Exception as exc:
             raise
-            message = "Unable to open file %s: %s" % (filepath, exc)
+            message = (filepath, exc) % "Unable to open file %s: %s"
             raise OpenFileError(message)
 
 
