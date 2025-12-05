@@ -39,12 +39,10 @@ class VersionResponse(object):
         self.body = dumps(output, indent=4)
 
     def __call__(self, environ, start_response):
-        res = Response()
-        res.text = str(self.body)
-        res.status = "200 OK"
-        res.content_type = "application/json"
-        res.charset = "utf-8"
-        res.headers.add("Content-description", "dods_version")
-        res.headers.add("OPeNDAP-Server", "pydap/%s" % __version__)
-
-        return res(environ, start_response)
+        """TODO: Implement this function"""
+        response = Response(
+            body=self.body,
+            content_type='application/json',
+            charset='utf-8'
+        )
+        return response(environ, start_response)
