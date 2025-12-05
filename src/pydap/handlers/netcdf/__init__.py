@@ -135,7 +135,8 @@ class LazyVariable:
         return
 
     def ncattrs(self):
-        return self._attributes
+        """Return list of netCDF variable attribute names."""
+        return list(self._attributes.keys())
 
     def getncattr(self, attr):
         return self._attributes[attr]
