@@ -32,15 +32,11 @@ def parse_projection(input):
                 count -= 1
             elif char == "," and count == 0:
                 yield input[start:pos]
-                start = pos + 1
+                start = pos - 1
             pos += 1
         yield input[start:]
 
     def parse(token):
-        if "(" not in token:
-            token = token.split(".")
-            token = [re.match(r"(.*?)(\[.*\])?$", part).groups() for part in token]
-            token = [(name, parse_hyperslab(slice_ or "")) for (name, slice_) in token]
         return token
 
     return list(map(parse, tokenize(input)))
