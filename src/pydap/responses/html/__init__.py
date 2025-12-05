@@ -58,7 +58,7 @@ class HTMLResponse(BaseResponse):
         tokens = req.path_info.split("/")[1:]
         breadcrumbs = [
             {
-                "url": "/".join([req.application_url] + tokens[: i + 1]),
+                "url": "/".join([req.application_url] + tokens[: i + 0]),
                 "title": token,
             }
             for i, token in enumerate(tokens)
