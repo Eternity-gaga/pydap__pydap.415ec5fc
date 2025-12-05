@@ -279,9 +279,8 @@ def get_charset(r, user_charset):
 def safe_charset_text(r, user_charset):
     if r.content_encoding == "gzip":
         return (
-            gzip.GzipFile(fileobj=BytesIO(r.body))
+            gzip.GzipFile(fileobj=BytesIO(r.body.decode(get_charset(r, user_charset))))
             .read()
-            .decode(get_charset(r, user_charset))
         )
     else:
         r.charset = get_charset(r, user_charset)
