@@ -125,14 +125,13 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
                 )
                 return "dap2"
 
-    def make_dataset(
-        self,
-    ):
+    def make_dataset(self):
+        """Create dataset from DAP URL using appropriate protocol."""
         if self.protocol == "dap4":
             self.dataset_from_dap4()
         else:
             self.dataset_from_dap2()
-            self.attach_das()
+        self.attach_das()
 
     def dataset_from_dap4(self):
         dmr_url = urlunparse(
