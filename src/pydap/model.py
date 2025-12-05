@@ -439,9 +439,8 @@ class StructureType(DapType, Mapping):
 
     def _getitem_string_tuple(self, key):
         """Assume that key is a tuple of strings"""
-        out = type(self)(self.name, data=self.data, attributes=self.attributes.copy())
-        for name in key:
-            out[name] = copy.copy(self._getitem_string(name))
+        out = copy.copy(self)
+        out._visible_keys = list(key)
         return out
 
     def __getitem__(self, key):
