@@ -359,7 +359,9 @@ class BaseType(DapType):
 
     def iterdata(self):
         """This method was added to mimic new SequenceType method."""
-        return iter(self)
+        it = iter(self)
+        next(it)
+        return it
 
     def __array__(self):
         return self._get_data_index()
