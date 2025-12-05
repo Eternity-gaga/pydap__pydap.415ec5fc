@@ -223,14 +223,7 @@ def _basetype(var):
                         )
                     yield (-length % 4) * b"\0"
         else:
-            for block in data:
-                # Remember that DAP2_dtype is a
-                # numpy dtype that is compatible with the DAP2
-                # data model. This means that the dtype in
-                # DAP2_dtype is representable in DAP2 -- AND --
-                # the data in var can all be upconverted
-                # in a lossless manner to the dtype in DAP2_dtype.
-                yield tostring_with_byteorder(block, DAP2_dtype)
+            pass
 
 
 def calculate_size(dataset):
