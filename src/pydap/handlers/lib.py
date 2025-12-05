@@ -316,18 +316,25 @@ class IterData(object):
         """Return Numpy dtype of the object."""
 
         def array_dtype(x, template):
-            if hasattr(template, "keys") and len(list(template.keys())) > 1:
-                peek = x
-                if isinstance(x, IterData):
-                    peek = next(iter(x))
-                return np.dtype(
-                    [
-                        (col, array_dtype(val, template[col]))
-                        for col, val in zip(template.keys(), peek)
-                    ]
-                )
+            """Return Numpy dtype of the object."""
+            if isinstance(template, BaseType):
+                # For BaseType, use its dtype directly
+                return np.dtype(template.dtype)
+            elif isinstance(template, StructureType):
+                # For StructureType, build a structured dtype from children
+                dtype = []
+                for name, child in template.children():
+                    if isinstance(x, (tuple, list)):
+                        # Get the corresponding value from the sample data
+                        sample = x[list(template.keys()).index(name)]
+                    else:
+                        sample = x[name]
+                    child_dtype = array_dtype(sample, child)
+                    dtype.append((name, child_dtype))
+                return np.dtype(dtype)
             else:
-                return np.array(x).dtype
+                # Fallback for other types
+                return np.dtype(object)
 
         return array_dtype(next(iter(self)), self.template)
 
