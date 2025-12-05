@@ -286,10 +286,6 @@ class BaseType(DapType):
         return self
 
     @property
-    def ndim(self):
-        return len(self.shape)
-
-    @property
     def size(self):
         return int(np.prod(self.shape))
 
@@ -327,9 +323,6 @@ class BaseType(DapType):
     def __le__(self, other):
         return self.data <= other
 
-    def __gt__(self, other):
-        return self.data > other
-
     def __lt__(self, other):
         return self.data < other
 
@@ -360,9 +353,6 @@ class BaseType(DapType):
     def iterdata(self):
         """This method was added to mimic new SequenceType method."""
         return iter(self)
-
-    def __array__(self):
-        return self._get_data_index()
 
     def _get_data_index(self, index=Ellipsis):
         if self._is_string_dtype and isinstance(self._data, np.ndarray):
