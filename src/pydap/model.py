@@ -586,21 +586,8 @@ class DatasetType(StructureType):
                     for j in range(Np):
                         key_c = ("/").join(parts[j:])
                         splitted = key_c.split(".")
-                        if key_c in current.keys():
-                            return current[key_c]
-                        elif len(splitted) > 1 and splitted[0] in current.keys():
-                            return current[key_c]
-                        else:
-                            current = current[parts[j]]
             else:
                 splitted = key.split(".")
-                if len(splitted) > 1:
-                    try:
-                        return self[splitted[0]][".".join(splitted[1:])]
-                    except (KeyError, IndexError):
-                        return self[".".join(splitted[1:])]
-                else:
-                    raise
 
     def _set_id(self, id):
         """The dataset name is not included in the children ids."""
