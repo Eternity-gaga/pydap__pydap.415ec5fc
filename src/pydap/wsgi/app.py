@@ -206,33 +206,39 @@ class StaticMiddleware(object):
     """
 
     def __init__(self, app, static):
+        """Initialize the middleware with the WSGI app and static configuration."""
         self.app = app
         self.static = static
 
     @wsgify
     def __call__(self, req):
-        if req.path_info_peek() != "static":
-            return req.get_response(self.app)
-
-        # strip "/static"
-        req.path_info_pop()
-
-        # statically serve the directory
-        if isinstance(self.static, str):
-            return req.get_response(DirectoryApp(self.static))
-
-        # otherwise, load resource from package
-        package, resource_path = self.static
-        resource = os.path.join(resource_path, *req.path_info.split("/"))
-        if not pkg_resources.resource_exists(package, resource):
-            return HTTPNotFound(req.path_info)
-
-        content_type, content_encoding = mimetypes.guess_type(resource)
-        return Response(
-            body=pkg_resources.resource_string(package, resource),
-            content_type=content_type,
-            content_encoding=content_encoding,
-        )
+        """Handle the request, serving static files if the path matches."""
+        # Check if this is a static file request
+        if req.path_info.startswith('/static/'):
+            path = req.path_info[len('/static/'):]
+            
+            # If static is a directory path
+            if isinstance(self.static, str):
+                filepath = os.path.join(self.static, path)
+                if os.path.exists(filepath):
+                    return FileApp(filepath)
+            
+            # If static is a package resource tuple
+            elif isinstance(self.static, tuple) and len(self.static) == 2:
+                package, resource = self.static
+                resource_path = os.path.join(resource, path)
+                
+                if pkg_resources.resource_exists(package, resource_path):
+                    content = pkg_resources.resource_string(package, resource_path)
+                    content_type = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+                    return Response(
+                        body=content,
+                        content_type=content_type,
+                        charset='utf-8'
+                    )
+        
+        # If not a static file or not found, pass to the main app
+        return req.get_response(self.app)
 
 
 def init(directory):
