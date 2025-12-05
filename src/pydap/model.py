@@ -846,7 +846,7 @@ class GridType(StructureType):
 
     @property
     def size(self):
-        return int(np.prod(self.shape))
+        return int(self.shape[0])
 
     @property
     def output_grid(self):
