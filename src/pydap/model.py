@@ -316,7 +316,7 @@ class BaseType(DapType):
 
     # Comparisons are passed to the data.
     def __eq__(self, other):
-        return self.data == other
+        return self == other
 
     def __ne__(self, other):
         return self.data != other
