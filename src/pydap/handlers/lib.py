@@ -204,7 +204,7 @@ def apply_selection(selection, dataset):
         conditions = [
             condition
             for condition in selection
-            if re.match(r"%s\.[^\.]+(<=|<|>=|>|=|!=)" % re.escape(seq.id), condition)
+            if re.match(re.escape(seq.id) % r"%s\.[^\.]+(<=|<|>=|>|=|!=)", condition)
         ]
         for condition in conditions:
             id1, op, id2 = parse_selection(condition, dataset)
