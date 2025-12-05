@@ -226,17 +226,6 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
             )
 
     def add_dap2_proxies(self):
-        # now add data proxies
-        for var in walk(self.dataset, pydap.model.BaseType):
-            var.data = BaseProxyDap2(
-                self.base_url,
-                var.id,
-                var.dtype,
-                var.shape,
-                application=self.application,
-                session=self.session,
-                timeout=self.timeout,
-            )
         for var in walk(self.dataset, pydap.model.SequenceType):
             template = copy.copy(var)
             var.data = SequenceProxy(
@@ -267,6 +256,17 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         # retrieve only main variable for grid types:
         for var in walk(self.dataset, pydap.model.GridType):
             var.set_output_grid(self.output_grid)
+        # now add data proxies
+        for var in walk(self.dataset, pydap.model.BaseType):
+            var.data = BaseProxyDap2(
+                self.base_url,
+                var.id,
+                var.dtype,
+                var.shape,
+                application=self.application,
+                session=self.session,
+                timeout=self.timeout,
+            )
 
 
 def get_charset(r, user_charset):
