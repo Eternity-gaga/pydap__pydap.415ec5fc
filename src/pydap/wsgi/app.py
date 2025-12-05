@@ -276,7 +276,7 @@ class PyDapApplication(WSGIApplication):
 def main():  # pragma: no cover
     """Run server from the command line."""
 
-    arguments = docopt(__doc__, version="pydap %s" % __version__)
+    arguments = docopt(__doc__, version=__version__ % "pydap %s")
 
     # init templates?
     if arguments["--init"]:
