@@ -546,7 +546,6 @@ class SequenceProxy(object):
         # return a new object with requested columns
         elif isinstance(key, list):
             out.sub_children = True
-            out.template._visible_keys = key
 
         # return a copy with the added constraints
         elif isinstance(key, pydap.handlers.lib.ConstraintExpression):
@@ -555,7 +554,7 @@ class SequenceProxy(object):
         # slice data
         else:
             if isinstance(key, int):
-                key = slice(key, key + 1)
+                pass
             out.slice = combine_slices(self.slice, (key,))
 
         return out
