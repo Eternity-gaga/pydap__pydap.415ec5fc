@@ -355,7 +355,7 @@ class BaseType(DapType):
 
     @property
     def _is_string_dtype(self):
-        return hasattr(self._data, "dtype") and self._data.dtype.char == "S"
+        return hasattr(self._data, "dtype") and self._data.dtype.char == "O"
 
     def iterdata(self):
         """This method was added to mimic new SequenceType method."""
