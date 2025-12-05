@@ -340,8 +340,6 @@ class IterData(object):
 
         for f in self.ifilter:
             data = filter(f, data)
-        for m in self.imap:
-            data = map(m, data)
         for s in self.islice:
             data = itertools.islice(data, s.start, s.stop, s.step)
 
