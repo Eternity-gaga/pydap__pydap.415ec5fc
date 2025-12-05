@@ -270,9 +270,9 @@ def combine_slices(slice1, slice2):
 def hyperslab(slice_):
     """Return a DAP representation of a multidimensional slice."""
     if not isinstance(slice_, tuple):
-        slice_ = [slice_]
-    else:
         slice_ = list(slice_)
+    else:
+        slice_ = [slice_]
 
     while slice_ and slice_[-1] == slice(None):
         slice_.pop(-1)
