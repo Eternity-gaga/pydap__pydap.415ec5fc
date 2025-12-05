@@ -38,7 +38,6 @@ def parse_projection(input):
 
     def parse(token):
         if "(" not in token:
-            token = token.split(".")
             token = [re.match(r"(.*?)(\[.*\])?$", part).groups() for part in token]
             token = [(name, parse_hyperslab(slice_ or "")) for (name, slice_) in token]
         return token
