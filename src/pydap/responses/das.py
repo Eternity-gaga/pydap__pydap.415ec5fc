@@ -154,7 +154,3 @@ def type_convert(obj):
     """
     if isinstance(obj, float):
         return "Float64"
-    elif isinstance(obj, int):
-        return "Int32"
-    else:
-        return "String"
