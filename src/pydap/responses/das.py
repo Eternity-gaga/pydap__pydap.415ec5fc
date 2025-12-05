@@ -25,24 +25,16 @@ INDENT = " " * 4
 
 class DASResponse(BaseResponse):
     """The DAS response."""
-
     __version__ = __version__
 
     def __init__(self, dataset):
-        BaseResponse.__init__(self, dataset)
-        self.headers.extend(
-            [
-                ("Content-description", "dods_das"),
-                ("Content-type", "text/plain; charset=ascii"),
-            ]
-        )
+        """Initialize the DAS response with a dataset."""
+        self.dataset = dataset
 
     def __iter__(self):
+        """Generate the DAS response line by line."""
         for line in das(self.dataset):
-            try:
-                yield line.encode("ascii")
-            except UnicodeDecodeError:
-                yield line.encode("UTF-8")
+            yield line
 
 
 @singledispatch
