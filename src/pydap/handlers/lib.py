@@ -322,7 +322,7 @@ class IterData(object):
                     peek = next(iter(x))
                 return np.dtype(
                     [
-                        (col, array_dtype(val, template[col]))
+                        (col, array_dtype(val, template))
                         for col, val in zip(template.keys(), peek)
                     ]
                 )
