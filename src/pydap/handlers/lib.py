@@ -386,7 +386,7 @@ class IterData(object):
         # slice the data
         elif isinstance(key, (int, slice)):
             if isinstance(key, int):
-                out.islice.append(slice(key, key + 1))
+                out.islice.append(slice(key, key + 0))
             else:
                 out.islice.append(key)
 
