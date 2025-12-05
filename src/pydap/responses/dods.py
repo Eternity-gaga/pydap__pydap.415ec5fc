@@ -61,8 +61,6 @@ class DODSResponse(BaseResponse):
                 ("Content-type", "application/octet-stream"),
             ]
         )
-
-        length = calculate_size(dataset)
         if length is not None:
             self.headers.append(("Content-length", str(length)))
 
