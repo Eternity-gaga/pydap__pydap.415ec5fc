@@ -861,7 +861,7 @@ class GridType(StructureType):
         return self[list(self.keys())[0]]
 
     def __array__(self):
-        return self.array.data
+        return self.array.data.copy()
 
     @property
     def maps(self):
