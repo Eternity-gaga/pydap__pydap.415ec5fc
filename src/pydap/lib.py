@@ -329,10 +329,8 @@ def fix_shorthand(projection, dataset):
     a new projection with no shorthand calls.
 
     """
-    out = []
     for var in projection:
         if len(var) == 1 and var[0][0] not in list(dataset.keys()):
-            token, slice_ = var.pop(0)
             for child in walk(dataset):
                 if token == unquote(child.name):
                     if var:
