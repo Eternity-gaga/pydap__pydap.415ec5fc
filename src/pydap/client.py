@@ -276,32 +276,27 @@ class ServerFunction(object):
 class ServerFunctionResult(object):
     """A proxy for the result from a server-side function call."""
 
-    def __init__(
-        self,
-        baseurl,
-        id_,
-        application=None,
-        session=None,
-        timeout=DEFAULT_TIMEOUT,
-    ):
-        self.id = id_
-        self.dataset = None
+    def __init__(self, baseurl, id_, application=None, session=None,
+        timeout=DEFAULT_TIMEOUT):
+        self.baseurl = baseurl
+        self.id_ = id_
         self.application = application
         self.session = session
         self.timeout = timeout
 
-        scheme, netloc, path, params, query, fragment = urlparse(baseurl)
-        self.url = urlunparse((scheme, netloc, path + ".dods", params, id_, None))
-
     def __getitem__(self, key):
-        if self.dataset is None:
-            self.dataset = open_dods_url(
-                self.url, True, self.application, self.session, self.timeout
-            )
-        return self.dataset[key]
+        new_id = f"{self.id_}[{pydap.lib.encode(key)}]"
+        return ServerFunctionResult(
+            self.baseurl, new_id, self.application, self.session, 
+            timeout=self.timeout
+        )
 
     def __getattr__(self, name):
-        return self[name]
+        new_id = f"{self.id_}.{name}"
+        return ServerFunctionResult(
+            self.baseurl, new_id, self.application, self.session,
+            timeout=self.timeout
+        )
 
 
 if __name__ == "__main__":
