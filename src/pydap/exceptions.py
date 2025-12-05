@@ -11,10 +11,12 @@ class DapError(Exception):
     """Base DAP exception."""
 
     def __init__(self, value):
+        """Initialize the exception with an error message."""
         self.value = value
 
     def __str__(self):
-        return repr(self.value)
+        """Return the string representation of the error."""
+        return str(self.value)
 
 
 class ClientError(DapError):
