@@ -103,8 +103,6 @@ class BaseHandler(object):
     def __call__(self, environ, start_response):
         req = Request(environ)
         path, response = req.path.rsplit(".", 1)
-        if response == "das":
-            req.query_string = ""
         projection, selection = parse_ce(req.query_string)
         buffer_size = environ.get("pydap.buffer_size", BUFFER_SIZE)
 
@@ -119,17 +117,6 @@ class BaseHandler(object):
             res = req.get_response(app)
             for key, value in self.additional_headers:
                 res.headers.add(key, value)
-
-            # CORS for Javascript requests
-            if response in CORS_RESPONSES:
-                res.headers.add("Access-Control-Allow-Origin", "*")
-                res.headers.add(
-                    "Access-Control-Allow-Headers",
-                    "Origin, X-Requested-With, Content-Type",
-                )
-
-            if self._gzip:
-                res.encode_content()
             return res(environ, start_response)
         except Exception:
             # should the exception be catched?

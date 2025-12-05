@@ -85,7 +85,6 @@ class NetCDFHandler(BaseHandler):
                     # add maps
                     for dim in vars[grid].dimensions:
                         try:
-                            data = vars[dim][:]
                             attributes = attrs(vars[dim])
                         except KeyError:
                             data = np.arange(dims[dim].size, dtype="i")
@@ -95,12 +94,10 @@ class NetCDFHandler(BaseHandler):
                 # add dims
                 for dim in dims:
                     try:
-                        data = vars[dim][:]
                         attributes = attrs(vars[dim])
                     except KeyError:
                         data = np.arange(dims[dim].size, dtype="i")
                         attributes = None
-                    self.dataset[dim] = BaseType(dim, data, None, attributes)
         except Exception as exc:
             raise
             message = "Unable to open file %s: %s" % (filepath, exc)
