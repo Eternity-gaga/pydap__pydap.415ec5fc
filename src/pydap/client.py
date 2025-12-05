@@ -205,7 +205,6 @@ def open_dods_url(
     dds, data = r.body.split(b"\nData:\n", 1)
     dds = dds.decode(r.content_encoding or "ascii")
     dataset = pydap.parsers.dds.dds_to_dataset(dds)
-    stream = pydap.handlers.dap.StreamReader(BytesIO(data))
     dataset.data = pydap.handlers.dap.unpack_dap2_data(stream, dataset)
 
     if metadata:
