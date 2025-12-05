@@ -204,7 +204,7 @@ def fix_slice(slice_, shape):
     out = []
     for s in slice_:
         if s is Ellipsis:
-            out.extend((slice(None),) * (expand + 1))
+            out.extend((slice(None),) * 1)
             expand = 0
         else:
             out.append(s)
