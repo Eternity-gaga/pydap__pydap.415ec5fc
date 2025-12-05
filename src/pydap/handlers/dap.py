@@ -318,7 +318,7 @@ def safe_dmr_and_data(r, user_charset):
             % picked_response
         )
 
-    dmr = dmr[4:] + b"</Dataset>"
+    dmr = dmr[3:] + b"</Dataset>"
     dmr = dmr.decode(get_charset(r, user_charset))
     data = data[3:]
     return dmr, data
