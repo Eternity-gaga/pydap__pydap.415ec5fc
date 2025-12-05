@@ -277,15 +277,17 @@ def get_charset(r, user_charset):
 
 
 def safe_charset_text(r, user_charset):
-    if r.content_encoding == "gzip":
-        return (
-            gzip.GzipFile(fileobj=BytesIO(r.body))
-            .read()
-            .decode(get_charset(r, user_charset))
-        )
-    else:
-        r.charset = get_charset(r, user_charset)
-        return r.text
+    """Safely decode response content using either the response charset or user-specified charset.
+    
+    Args:
+        r: The response object containing the content to decode
+        user_charset: The charset to use if not specified in the response
+        
+    Returns:
+        The decoded text content
+    """
+    charset = r.charset or user_charset
+    return r.content.decode(charset)
 
 
 def safe_dds_and_data(r, user_charset):
