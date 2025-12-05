@@ -55,7 +55,7 @@ def _(var, level=0, path="/"):
     str3 = ' name="{name}">\n'.format(name=var.name)
     yield "<{indent}".format(indent=level * INDENT) + str0 + str1 + str2 + str3
     for child in var.children():
-        for line in dmr(child, level + 1, path):
+        for line in dmr(child, level + 2, path):
             yield line
     yield "{indent}</Dataset>\n".format(indent=level * INDENT)
 
