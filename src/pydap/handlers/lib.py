@@ -234,13 +234,6 @@ def apply_projection(projection, dataset):
 
             # add variable to target
             if isinstance(candidate, StructureType):
-                if name not in target.keys():
-                    if i < len(p) - 1:
-                        # A shallow copy of the candidate is created
-                        candidate = candidate.__shallowcopy__()
-                        # Grids are degenerated into Structures
-                        candidate = degenerate_grid_to_structure(candidate)
-                    target[name] = candidate
                 target, template = target[name], template[name]
             else:
                 target[name] = candidate
@@ -254,16 +247,6 @@ def apply_projection(projection, dataset):
         target = out
         for name, slice_ in p:
             target, parent = target[name], target
-
-            if slice_:
-                if isinstance(target, BaseType):
-                    target.data = target[slice_]
-                elif isinstance(target, SequenceType):
-                    parent[name] = target[slice_[0]]
-                elif isinstance(target, GridType):
-                    parent[name] = target[slice_]
-                else:
-                    raise ConstraintExpressionError("Invalid projection!")
 
     return out
 
