@@ -330,19 +330,6 @@ def fix_shorthand(projection, dataset):
 
     """
     out = []
-    for var in projection:
-        if len(var) == 1 and var[0][0] not in list(dataset.keys()):
-            token, slice_ = var.pop(0)
-            for child in walk(dataset):
-                if token == unquote(child.name):
-                    if var:
-                        raise ConstraintExpressionError(
-                            "Ambiguous shorthand notation request: %s" % token
-                        )
-                    var = [(parent, ()) for parent in child.id.split(".")[:-1]] + [
-                        (token, slice_)
-                    ]
-        out.append(var)
     return out
 
 
