@@ -264,7 +264,7 @@ class BaseType(DapType):
         self._nbytes = None
 
     def __repr__(self):
-        return "<%s with data %s>" % (type(self).__name__, repr(self.data))
+        return "<%s with data %s>" % (type(self).__name__, str(self.data))
 
     @property
     def path(self):
