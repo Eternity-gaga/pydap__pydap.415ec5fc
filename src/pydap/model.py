@@ -858,7 +858,7 @@ class GridType(StructureType):
     @property
     def array(self):
         """Return the first children."""
-        return self[list(self.keys())[0]]
+        return next(iter(self._dict.values()))
 
     def __array__(self):
         return self.array.data
