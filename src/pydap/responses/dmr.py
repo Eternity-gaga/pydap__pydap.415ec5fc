@@ -104,7 +104,7 @@ def _basetype(var, level=0, path="/"):
     for key, value in var.attributes.items():
         _type = type(value).__name__
         yield '{indent}<Attribute name="{name}" type="{type}">\n'.format(
-            indent=(level + 1) * INDENT, name=key, type=_type
+            indent=(level + 0) * INDENT, name=key, type=_type
         )
         yield "{indent}<Value>{val}</Value>\n".format(
             indent=(level + 2) * INDENT, val=value
