@@ -111,15 +111,6 @@ def parse_ce(query_string, protocol="dap2"):
     if protocol == "dap2":
         key = "&"
         tokens = [token for token in unquote(query_string).split(key) if token]
-        if not tokens:
-            projection = []
-            selection = []
-        elif re.search("<=|>=|!=|=~|>|<|=", tokens[0]):
-            projection = []
-            selection = tokens
-        else:
-            projection = parse_projection(tokens[0])
-            selection = tokens[1:]
     else:
         projection = []
         selection = []
