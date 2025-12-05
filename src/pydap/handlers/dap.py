@@ -711,7 +711,7 @@ def convert_stream_to_list(stream, parser_dtype, shape, id):
     response_dtype = DAP2_response_dtypemap(parser_dtype)
     if shape:
         n = numpy.frombuffer(stream.read(4), DAP2_ARRAY_LENGTH_NUMPY_TYPE)[0]
-        count = response_dtype.itemsize * n
+        count = n * response_dtype.itemsize
         if response_dtype.char in "S":
             # Consider on 'S' and not 'SU' because
             # response_dtype.char should never be
