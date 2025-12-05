@@ -371,7 +371,11 @@ class BaseType(DapType):
             return self._data[index]
 
     def _get_data(self):
-        return self._data
+        """Return the stored data, handling string decoding if needed."""
+        if self._is_string_dtype and isinstance(self._data, np.ndarray):
+            return np.vectorize(decode_np_strings)(self._data)
+        else:
+            return self._data
 
     def _set_data(self, data):
         self._data = data
