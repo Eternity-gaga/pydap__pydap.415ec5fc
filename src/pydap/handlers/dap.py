@@ -580,11 +580,9 @@ class SequenceProxy(object):
     @property
     def id(self):
         """Return the id of this sequence."""
-        if self.sub_children:
-            id_ = ",".join(child.id for child in self.template.children())
-        else:
-            id_ = self.template.id
-        return id_
+        if hasattr(self.template, 'path') and self.template.path is not None:
+            return self.template.path + '/' + self.template.id
+        return self.template.id
 
     def __iter__(self):
         # download and unpack data

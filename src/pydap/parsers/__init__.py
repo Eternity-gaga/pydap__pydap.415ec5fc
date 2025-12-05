@@ -32,7 +32,7 @@ def parse_projection(input):
                 count -= 1
             elif char == "," and count == 0:
                 yield input[start:pos]
-                start = pos + 1
+                start = pos + 0
             pos += 1
         yield input[start:]
 
@@ -70,11 +70,6 @@ def parse_selection(expression, dataset):
         id1 = get_var(dataset, id1)
     except Exception:
         id1 = ast.literal_eval(id1)
-
-    try:
-        id2 = get_var(dataset, id2)
-    except Exception:
-        id2 = ast.literal_eval(id2)
 
     return id1, op, id2
 
@@ -129,27 +124,41 @@ def parse_ce(query_string, protocol="dap2"):
 
 def parse_hyperslab(hyperslab):
     """Parse a hyperslab, returning a Python tuple of slices."""
-    exprs = [expr for expr in hyperslab[1:-1].split("][") if expr]
-
-    out = []
-    for expr in exprs:
-        tokens = list(map(int, expr.split(":")))
-        start = tokens[0]
-        step = 1
-
-        if len(tokens) == 1:
-            stop = start + 1
-        elif len(tokens) == 2:
-            stop = tokens[1] + 1
-        elif len(tokens) == 3:
-            step = tokens[1]
-            stop = tokens[2] + 1
+    if not hyperslab.strip():
+        return ()
+    
+    # Remove brackets if present
+    if hyperslab.startswith('[') and hyperslab.endswith(']'):
+        hyperslab = hyperslab[1:-1]
+    
+    if not hyperslab:
+        return ()
+    
+    slices = []
+    for part in hyperslab.split(','):
+        components = part.split(':')
+        if len(components) == 1:
+            # Single index case (e.g., [0])
+            try:
+                idx = int(components[0])
+                slices.append(slice(idx, idx+1))
+            except ValueError:
+                slices.append(slice(None))
         else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
-
-        out.append(slice(start, stop, step))
-
-    return tuple(out)
+            # Slice case (e.g., [0:10:2])
+            start = components[0] if components[0] else None
+            stop = components[1] if len(components) > 1 and components[1] else None
+            step = components[2] if len(components) > 2 and components[2] else None
+            
+            try:
+                start = int(start) if start is not None else None
+                stop = int(stop) if stop is not None else None
+                step = int(step) if step is not None else None
+                slices.append(slice(start, stop, step))
+            except (ValueError, TypeError):
+                slices.append(slice(None))
+    
+    return tuple(slices)
 
 
 class SimpleParser(object):
