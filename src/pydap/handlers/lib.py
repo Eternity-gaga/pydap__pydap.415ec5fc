@@ -301,6 +301,9 @@ class IterData(object):
 
     shape = ()
 
+    def __repr__(self):
+        return "<IterData to stream %r>" % self.stream
+
     def __init__(self, stream, template, ifilter=None, imap=None, islice=None, level=0):
         self.stream = stream
         self.template = template
@@ -311,41 +314,19 @@ class IterData(object):
         self.imap = imap or [fix_nested(template)]
         self.islice = islice or []
 
-    @property
-    def dtype(self):
-        """Return Numpy dtype of the object."""
+    def __ge__(self, other):
+        if isinstance(other, self.__class__):
+            right = other.template.id
+        else:
+            right = encode(other)
+        return ConstraintExpression("%s>=%s" % (self.template.id, right))
 
-        def array_dtype(x, template):
-            if hasattr(template, "keys") and len(list(template.keys())) > 1:
-                peek = x
-                if isinstance(x, IterData):
-                    peek = next(iter(x))
-                return np.dtype(
-                    [
-                        (col, array_dtype(val, template[col]))
-                        for col, val in zip(template.keys(), peek)
-                    ]
-                )
-            else:
-                return np.array(x).dtype
-
-        return array_dtype(next(iter(self)), self.template)
-
-    def iterdata(self):
-        """Included for code symmetry with Types"""
-        return iter(self)
-
-    def __iter__(self):
-        data = iter(self.stream)
-
-        for f in self.ifilter:
-            data = filter(f, data)
-        for m in self.imap:
-            data = map(m, data)
-        for s in self.islice:
-            data = itertools.islice(data, s.start, s.stop, s.step)
-
-        return data
+    def __le__(self, other):
+        if isinstance(other, self.__class__):
+            right = other.template.id
+        else:
+            right = encode(other)
+        return ConstraintExpression("%s<=%s" % (self.template.id, right))
 
     def __copy__(self):
         """Return a lightweight copy of the object."""
@@ -357,9 +338,6 @@ class IterData(object):
             self.islice[:],
             self.level,
         )
-
-    def __repr__(self):
-        return "<IterData to stream %r>" % self.stream
 
     def __getitem__(self, key):
         out = copy.copy(self)
@@ -410,26 +388,29 @@ class IterData(object):
             right = encode(other)
         return ConstraintExpression("%s=%s" % (self.template.id, right))
 
-    def __ne__(self, other):
-        if isinstance(other, self.__class__):
-            right = other.template.id
-        else:
-            right = encode(other)
-        return ConstraintExpression("%s!=%s" % (self.template.id, right))
+    def iterdata(self):
+        """Included for code symmetry with Types"""
+        return iter(self)
 
-    def __ge__(self, other):
-        if isinstance(other, self.__class__):
-            right = other.template.id
-        else:
-            right = encode(other)
-        return ConstraintExpression("%s>=%s" % (self.template.id, right))
+    @property
+    def dtype(self):
+        """Return Numpy dtype of the object."""
 
-    def __le__(self, other):
-        if isinstance(other, self.__class__):
-            right = other.template.id
-        else:
-            right = encode(other)
-        return ConstraintExpression("%s<=%s" % (self.template.id, right))
+        def array_dtype(x, template):
+            if hasattr(template, "keys") and len(list(template.keys())) > 1:
+                peek = x
+                if isinstance(x, IterData):
+                    peek = next(iter(x))
+                return np.dtype(
+                    [
+                        (col, array_dtype(val, template[col]))
+                        for col, val in zip(template.keys(), peek)
+                    ]
+                )
+            else:
+                return np.array(x).dtype
+
+        return array_dtype(next(iter(self)), self.template)
 
     def __gt__(self, other):
         if isinstance(other, self.__class__):
@@ -444,6 +425,25 @@ class IterData(object):
         else:
             right = encode(other)
         return ConstraintExpression("%s<%s" % (self.template.id, right))
+
+    def __iter__(self):
+        data = iter(self.stream)
+
+        for f in self.ifilter:
+            data = filter(f, data)
+        for m in self.imap:
+            data = map(m, data)
+        for s in self.islice:
+            data = itertools.islice(data, s.start, s.stop, s.step)
+
+        return data
+
+    def __ne__(self, other):
+        if isinstance(other, self.__class__):
+            right = other.template.id
+        else:
+            right = encode(other)
+        return ConstraintExpression("%s!=%s" % (self.template.id, right))
 
 
 def fix_nested(template):
