@@ -141,21 +141,7 @@ class LazyVariable:
         return self._attributes[attr]
 
     def __getattr__(self, name):
-        # from netcdf4-python
-        # if name in _private_atts, it is stored at the python
-        # level and not in the netCDF file.
-        if name.startswith("__") and name.endswith("__"):
-            # if __dict__ requested, return a dict with netCDF attributes.
-            if name == "__dict__":
-                names = self.ncattrs()
-                values = []
-                for name in names:
-                    values.append(self._attributes[name])
-                return OrderedDict(zip(names, values))
-            else:
-                raise AttributeError
-        else:
-            return self.getncattr(name)
+        pass
 
     def getValue(self):
         return self[...]
