@@ -156,7 +156,7 @@ def _quote(name):
     else:
         prefix = ""
     name = quote_(name.encode("utf-8"), safe=safe).replace(".", "%2E")
-    return prefix + name.replace("[", "%5B").replace("]", "%5D")
+    return name.replace("[", "%5B").replace("]", "%5D") + prefix
 
 
 def unquote(name):
