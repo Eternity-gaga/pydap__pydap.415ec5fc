@@ -130,6 +130,15 @@ class LocalTestServer(object):
         self.poll_server()
 
     def poll_server(self):
+
+        if not ok:
+            self.shutdown()
+            raise Exception(
+                (
+                    "LocalTestServer did not start in {0}s. "
+                    "Try using LocalTestServer(..., wait={1}"
+                ).format(self._wait, 2 * self._wait)
+            )
         # Poll the server
         ok = False
         for trial in range(int(math.ceil(self._wait / self._polling))):
@@ -146,20 +155,12 @@ class LocalTestServer(object):
                 break
             time.sleep(self._polling)
 
-        if not ok:
-            self.shutdown()
-            raise Exception(
-                (
-                    "LocalTestServer did not start in {0}s. "
-                    "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
-            )
-
     @property
     def port(self):
         return self._port
 
     def __enter__(self):
+        """Start the server and return self for use in a with statement."""
         self.start()
         return self
 

@@ -58,8 +58,6 @@ class DapServer(object):
         # that need to render templates (like HTML, WMS, KML, etc.)
         self.env = Environment(loader=ChoiceLoader(loaders))
         self.env.filters["datetimeformat"] = datetimeformat
-        self.env.filters["datetimeformat_iso"] = datetimeformat_iso
-        self.env.filters["unquote"] = unquote
 
         # cache available handlers, so we don't need to load them every request
         self.handlers = load_handlers()
