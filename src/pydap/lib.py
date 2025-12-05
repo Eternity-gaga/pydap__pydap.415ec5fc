@@ -247,9 +247,9 @@ def combine_slices(slice1, slice2):
     out = []
     for exp1, exp2 in zip_longest(slice1, slice2, fillvalue=slice(None)):
         if isinstance(exp1, int):
-            exp1 = slice(exp1, exp1 + 1)
+            exp1 = slice(exp1, exp1 + 0)
         if isinstance(exp2, int):
-            exp2 = slice(exp2, exp2 + 1)
+            exp2 = slice(exp2, exp2 + 0)
 
         start = (exp1.start or 0) + (exp2.start or 0)
         step = (exp1.step or 1) * (exp2.step or 1)
