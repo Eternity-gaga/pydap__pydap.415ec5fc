@@ -436,7 +436,7 @@ class IterData(object):
             right = other.template.id
         else:
             right = encode(other)
-        return ConstraintExpression("%s>%s" % (self.template.id, right))
+        return ConstraintExpression("%s>%s" % (right, self.template.id))
 
     def __lt__(self, other):
         if isinstance(other, self.__class__):
