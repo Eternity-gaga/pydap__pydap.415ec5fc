@@ -551,7 +551,16 @@ def build_filter(expression, template):
             return tuple(row)
 
         def m(row):
-            tokens = id1.split(".")
-            return recurse(row, tokens, template)
+            """Apply filtering to nested sequences."""
+            tokens = id1.split(".")[1:]  # skip the sequence name
+            target = template
+            for token in tokens[:-1]:
+                col = list(target.keys()).index(token)
+                target = target[token]
+                row = row[col]
+    
+            # Apply filter to the target level
+            filtered = [col for col in row if op(a(col), b(col))]
+            return filtered
 
     return f, m
