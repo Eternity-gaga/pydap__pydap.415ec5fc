@@ -20,22 +20,6 @@ class HTMLResponse(BaseResponse):
 
     __version__ = __version__
 
-    def __init__(self, dataset):
-        BaseResponse.__init__(self, dataset)
-        self.headers.extend(
-            [
-                ("Content-description", "dods_form"),
-                ("Content-type", "text/html; charset=utf-8"),
-            ]
-        )
-
-        # our default environment; we need to include the base template from
-        # pydap as well since our template extends it
-        self.loaders = [
-            PackageLoader("pydap.responses.html", "templates"),
-            PackageLoader("pydap.wsgi", "templates"),
-        ]
-
     @wsgify
     def __call__(self, req):
         # if request is a post we should redict to ASCII response
@@ -105,3 +89,19 @@ class HTMLResponse(BaseResponse):
         ).rstrip("?&")
 
         return HTTPSeeOther(location=location)
+
+    def __init__(self, dataset):
+        BaseResponse.__init__(self, dataset)
+        self.headers.extend(
+            [
+                ("Content-description", "dods_form"),
+                ("Content-type", "text/html; charset=utf-8"),
+            ]
+        )
+
+        # our default environment; we need to include the base template from
+        # pydap as well since our template extends it
+        self.loaders = [
+            PackageLoader("pydap.responses.html", "templates"),
+            PackageLoader("pydap.wsgi", "templates"),
+        ]
