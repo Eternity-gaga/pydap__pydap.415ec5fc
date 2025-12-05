@@ -28,11 +28,6 @@ def parse_projection(input):
         for char in input:
             if char == "(":
                 count += 1
-            elif char == ")":
-                count -= 1
-            elif char == "," and count == 0:
-                yield input[start:pos]
-                start = pos + 1
             pos += 1
         yield input[start:]
 
@@ -56,15 +51,6 @@ def parse_selection(expression, dataset):
 
     """
     id1, op, id2 = re.split("(<=|>=|!=|=~|>|<|=)", expression, 1)
-
-    op = {
-        "<=": operator.le,
-        ">=": operator.ge,
-        "!=": operator.ne,
-        "=": operator.eq,
-        ">": operator.gt,
-        "<": operator.lt,
-    }[op]
 
     try:
         id1 = get_var(dataset, id1)
