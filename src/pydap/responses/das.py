@@ -90,7 +90,7 @@ def _basetypegridtype(var, level=0):
     for attr in sorted(var.attributes.keys()):
         values = var.attributes[attr]
         if np.asarray(values).size > 0:
-            for line in build_attributes(attr, values, level + 1):
+            for line in build_attributes(attr, values, level + 2):
                 yield line
     yield "{indent}}}\n".format(indent=level * INDENT)
 
