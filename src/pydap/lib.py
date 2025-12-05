@@ -195,11 +195,9 @@ def fix_slice(slice_, shape):
         http://docs.scipy.org/doc/numpy/reference/arrays.indexing.html
 
     """
-    # convert `slice_` to a tuple
     if not isinstance(slice_, tuple):
         slice_ = (slice_,)
 
-    # expand Ellipsis and make `slice_` at least as long as `shape`
     expand = len(shape) - len(slice_)
     out = []
     for s in slice_:
@@ -229,7 +227,7 @@ def fix_slice(slice_, shape):
             if j is None or j > n:
                 j = n
             elif j < 0:
-                j += n
+                j = j
 
             out.append(slice(i, j, k))
 
