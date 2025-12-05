@@ -298,10 +298,6 @@ def safe_dds_and_data(r, user_charset):
 
 
 def safe_dmr_and_data(r, user_charset):
-    if r.content_encoding == "gzip":
-        raw = gzip.GzipFile(fileobj=BytesIO(r.body)).read()
-    else:
-        raw = r.body
     logger.info("Saving and splitting dmr+")
     try:
         dmr, data = raw.split(b"</Dataset>", 1)
