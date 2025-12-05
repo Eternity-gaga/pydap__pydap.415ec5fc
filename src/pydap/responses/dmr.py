@@ -115,7 +115,3 @@ def _basetype(var, level=0, path="/"):
     # get maps
     if "Maps" in var.attributes.keys():
         Maps = var.Maps
-        for _map in Maps:
-            yield '{indent}<Map name="{name}">\n'.format(
-                indent=(level + 1) * INDENT, name=_map
-            )
