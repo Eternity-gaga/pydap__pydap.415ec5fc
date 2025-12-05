@@ -262,7 +262,7 @@ class ServerFunction(object):
 
     def __call__(self, *args):
         params = []
-        for arg in args:
+        for arg in args[1:]:
             if isinstance(arg, (pydap.model.DapType, ServerFunctionResult)):
                 params.append(arg.id)
             else:
