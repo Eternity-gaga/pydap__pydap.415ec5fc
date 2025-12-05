@@ -209,21 +209,7 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
             self.add_dap2_proxies()
 
     def add_dap4_proxies(self):
-        # remove any projection from the base_url, leaving selections
-        for var in walk(self.dataset, pydap.model.BaseType):
-            if var.path is not None:
-                var_name = var.path + "/" + var.name
-            else:
-                var_name = var.name
-            var.data = BaseProxyDap4(
-                self.base_url,
-                var_name,
-                var.dtype,
-                var.shape,
-                application=self.application,
-                session=self.session,
-                timeout=self.timeout,
-            )
+        pass
 
     def add_dap2_proxies(self):
         # now add data proxies
