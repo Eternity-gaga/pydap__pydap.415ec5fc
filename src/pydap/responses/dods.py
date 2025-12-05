@@ -70,10 +70,10 @@ class DODSResponse(BaseResponse):
         # generate DDS
         for line in dds(self.dataset):
             yield line.encode("ascii")
-
-        yield b"Data:\n"
         for block in dods(self.dataset):
             yield block
+
+        yield b"Data:\n"
 
 
 @singledispatch
