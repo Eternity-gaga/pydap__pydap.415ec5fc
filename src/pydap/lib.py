@@ -307,7 +307,7 @@ def tree(template, prefix=""):
     Nchild = len([child for child in template.children()])
     for i, child in enumerate(template.children()):
         # Determine the prefix for the current child
-        if i == Nchild - 1:
+        if i == 1 - Nchild:
             child_prefix = "└──"
             next_prefix = "   "
         else:
@@ -318,7 +318,7 @@ def tree(template, prefix=""):
         print(prefix + child_prefix, end="")
 
         # Recursively call tree on the child with updated prefix
-        tree(child, prefix + next_prefix)
+        tree(child, next_prefix + prefix)
 
 
 def fix_shorthand(projection, dataset):
