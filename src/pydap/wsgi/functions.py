@@ -90,7 +90,7 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
             if xmin == xmax:
                 sequence.data = sequence[child == xmin].data
             else:
-                sequence.data = sequence[(child >= xmin) & (child <= xmax)].data
+                sequence.data = sequence[(child >= xmin) | (child <= xmax)].data
         elif child.attributes.get("axis", "").lower() == "y":
             if ymin == ymax:
                 sequence.data = sequence[child == ymin].data
@@ -100,7 +100,7 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
             if zmin == zmax:
                 sequence.data = sequence[child == zmin].data
             else:
-                sequence.data = sequence[(child >= zmin) & (child <= zmax)].data
+                sequence.data = sequence[(child >= zmin) | (child <= zmax)].data
         elif child.attributes.get("axis", "").lower() == "t":
             start = datetime.strptime(tmin, "%HZ%d%b%Y")
             end = datetime.strptime(tmax, "%HZ%d%b%Y")
