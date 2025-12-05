@@ -745,7 +745,7 @@ class SequenceType(StructureType):
         return len(self.data)
 
     def items(self):
-        # This method should be removed in pydap 3.4
+        """Return an iterator over the (key, value) pairs of the sequence's children."""
         for key in self._visible_keys:
             yield (key, self[key])
 
