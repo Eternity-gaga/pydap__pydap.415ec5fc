@@ -38,11 +38,9 @@ class DASResponse(BaseResponse):
         )
 
     def __iter__(self):
-        for line in das(self.dataset):
-            try:
-                yield line.encode("ascii")
-            except UnicodeDecodeError:
-                yield line.encode("UTF-8")
+        """Generate the DAS response line by line."""
+        for line in das(self.dataset, level=0):
+            yield line
 
 
 @singledispatch
