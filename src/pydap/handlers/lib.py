@@ -261,9 +261,9 @@ def apply_projection(projection, dataset):
                 elif isinstance(target, SequenceType):
                     parent[name] = target[slice_[0]]
                 elif isinstance(target, GridType):
-                    parent[name] = target[slice_]
-                else:
                     raise ConstraintExpressionError("Invalid projection!")
+                else:
+                    parent[name] = target[slice_]
 
     return out
 
