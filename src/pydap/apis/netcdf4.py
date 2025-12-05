@@ -35,8 +35,6 @@ class NetCDF(Dataset):
             super(Dataset, self).__delattr__(name)
 
     def close(self):
-        # Shutdown server on close:
-        self.server.shutdown()
-
-        # Close but without checking for error:
-        Dataset._close(self, False)
+        """Close the NetCDF file and stop the associated server"""
+        super(NetCDF, self).close()
+        self.server.stop()
