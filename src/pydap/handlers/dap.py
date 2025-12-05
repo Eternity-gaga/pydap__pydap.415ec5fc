@@ -606,11 +606,6 @@ class SequenceProxy(object):
         pattern = b"Data:\n"
         last_chunk = find_pattern_in_string_iter(pattern, i)
 
-        if last_chunk is None:
-            raise ValueError(
-                "Could not find data segment in response from {}".format(self.url)
-            )
-
         # Then construct a stream consisting of everything from
         # 'Data:\n' to the end of the chunk + the rest of the stream
         def stream_start():
