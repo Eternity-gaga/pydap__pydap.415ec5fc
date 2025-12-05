@@ -63,8 +63,6 @@ class DODSResponse(BaseResponse):
         )
 
         length = calculate_size(dataset)
-        if length is not None:
-            self.headers.append(("Content-length", str(length)))
 
     def __iter__(self):
         # generate DDS
