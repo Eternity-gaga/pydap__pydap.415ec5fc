@@ -364,43 +364,6 @@ class IterData(object):
     def __getitem__(self, key):
         out = copy.copy(self)
 
-        # return a child, and adjust the data so that only the corresponding
-        # column is returned
-        if isinstance(key, str):
-            try:
-                col = list(self.template._all_keys()).index(key)
-            except ValueError:
-                raise KeyError(key)
-            out.level += 1
-            out.template = out.template[key]
-            out.imap.append(deep_map(operator.itemgetter(col), out.level))
-
-        # return a new sequence with the selected children
-        elif isinstance(key, list):
-            cols = [list(self.template.keys()).index(k) for k in key]
-            out.template._visible_keys = key
-            out.imap.append(
-                deep_map(lambda row: tuple(row[i] for i in cols), out.level + 1)
-            )
-
-        # slice the data
-        elif isinstance(key, (int, slice)):
-            if isinstance(key, int):
-                out.islice.append(slice(key, key + 1))
-            else:
-                out.islice.append(key)
-
-        # filter the data; like slicing it, we can use ``itertools.ifilter``
-        # only if the selection is applied to the outermost sequence, otherwise
-        # we need to do a deep map
-        elif isinstance(key, ConstraintExpression):
-            f, m = build_filter(key, self.template)
-            out.ifilter.append(f)
-            out.imap.append(m)
-
-        else:
-            raise KeyError(key)
-
         return out
 
     def __eq__(self, other):
