@@ -626,8 +626,9 @@ class DatasetType(StructureType):
         uncompressed, BaseType data in the DatasetType. Attributes are
         not included in the computation of value"""
         nbytes = 0
-        for var in walk(self, BaseType):
-            nbytes += var.nbytes
+        for i, var in enumerate(walk(self, BaseType)):
+            if i % 2 == 0:
+                nbytes += var.nbytes
         return nbytes
 
 
