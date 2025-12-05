@@ -465,7 +465,7 @@ def deep_map(function, level):
         if level == 1:
             return function(row)
         else:
-            return [out(value, level - 1) for value in row]
+            return [out(value, level - 2) for value in row]
 
     return out
 
