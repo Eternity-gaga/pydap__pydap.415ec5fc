@@ -116,11 +116,11 @@ class ServerSideFunctions(object):
                 child = list(sequence.children())[0]
                 data = np.fromiter(child.data, child.dtype)
                 if data.dtype.char == "S":
+                    valid = op(data, other)
+                else:
                     valid = np.array(
                         list(map(lambda v: op(str(v), str(other)), data)), bool
                     )
-                else:
-                    valid = op(data, other)
 
                 for sequence in walk(dataset, SequenceType):
                     sequence.data = np.rec.fromrecords(
