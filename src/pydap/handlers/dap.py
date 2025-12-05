@@ -493,48 +493,6 @@ class SequenceProxy(object):
 
     shape = ()
 
-    def __init__(
-        self,
-        baseurl,
-        template,
-        selection=None,
-        slice_=None,
-        application=None,
-        session=None,
-        timeout=DEFAULT_TIMEOUT,
-        verify=True,
-    ):
-        self.baseurl = baseurl
-        self.template = template
-        self.selection = selection or []
-        self.slice = slice_ or (slice(None),)
-        self.application = application
-        self.session = session
-        self.timeout = timeout
-        self.verify = verify
-
-        # this variable is true when only a subset of the children are selected
-        self.sub_children = False
-
-    @property
-    def dtype(self):
-        return self.template.dtype
-
-    def __repr__(self):
-        return "SequenceProxy(%s)" % ", ".join(
-            map(repr, [self.baseurl, self.template, self.selection, self.slice])
-        )
-
-    def __copy__(self):
-        """Return a lightweight copy of the object."""
-        return self.__class__(
-            self.baseurl,
-            self.template,
-            self.selection[:],
-            self.slice[:],
-            self.application,
-        )
-
     def __getitem__(self, key):
         """Return a new object representing a subset of the data."""
         out = copy.copy(self)
@@ -560,31 +518,29 @@ class SequenceProxy(object):
 
         return out
 
-    @property
-    def url(self):
-        """Return url from where data is fetched."""
-        scheme, netloc, path, params, query, fragment = urlparse(self.baseurl)
-        url = urlunparse(
-            (
-                scheme,
-                netloc,
-                path + ".dods",
-                "",
-                self.id + hyperslab(self.slice) + "&" + "&".join(self.selection),
-                fragment,
-            )
-        ).rstrip("&")
-
-        return url
+    def __lt__(self, other):
+        return pydap.handlers.lib.ConstraintExpression(
+            "%s<%s" % (self.id, encode(other))
+        )
 
     @property
-    def id(self):
-        """Return the id of this sequence."""
-        if self.sub_children:
-            id_ = ",".join(child.id for child in self.template.children())
-        else:
-            id_ = self.template.id
-        return id_
+    def dtype(self):
+        return self.template.dtype
+
+    def __eq__(self, other):
+        return pydap.handlers.lib.ConstraintExpression(
+            "%s=%s" % (self.id, encode(other))
+        )
+
+    def __repr__(self):
+        return "SequenceProxy(%s)" % ", ".join(
+            map(repr, [self.baseurl, self.template, self.selection, self.slice])
+        )
+
+    def __gt__(self, other):
+        return pydap.handlers.lib.ConstraintExpression(
+            "%s>%s" % (self.id, encode(other))
+        )
 
     def __iter__(self):
         # download and unpack data
@@ -620,34 +576,78 @@ class SequenceProxy(object):
 
         return unpack_sequence(stream, self.template)
 
-    def __eq__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s=%s" % (self.id, encode(other))
-        )
+    def __init__(
+        self,
+        baseurl,
+        template,
+        selection=None,
+        slice_=None,
+        application=None,
+        session=None,
+        timeout=DEFAULT_TIMEOUT,
+        verify=True,
+    ):
+        self.baseurl = baseurl
+        self.template = template
+        self.selection = selection or []
+        self.slice = slice_ or (slice(None),)
+        self.application = application
+        self.session = session
+        self.timeout = timeout
+        self.verify = verify
 
-    def __ne__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s!=%s" % (self.id, encode(other))
-        )
+        # this variable is true when only a subset of the children are selected
+        self.sub_children = False
 
     def __ge__(self, other):
         return pydap.handlers.lib.ConstraintExpression(
             "%s>=%s" % (self.id, encode(other))
         )
 
+    def __copy__(self):
+        """Return a lightweight copy of the object."""
+        return self.__class__(
+            self.baseurl,
+            self.template,
+            self.selection[:],
+            self.slice[:],
+            self.application,
+        )
+
+    @property
+    def url(self):
+        """Return url from where data is fetched."""
+        scheme, netloc, path, params, query, fragment = urlparse(self.baseurl)
+        url = urlunparse(
+            (
+                scheme,
+                netloc,
+                path + ".dods",
+                "",
+                self.id + hyperslab(self.slice) + "&" + "&".join(self.selection),
+                fragment,
+            )
+        ).rstrip("&")
+
+        return url
+
+    @property
+    def id(self):
+        """Return the id of this sequence."""
+        if self.sub_children:
+            id_ = ",".join(child.id for child in self.template.children())
+        else:
+            id_ = self.template.id
+        return id_
+
+    def __ne__(self, other):
+        return pydap.handlers.lib.ConstraintExpression(
+            "%s!=%s" % (self.id, encode(other))
+        )
+
     def __le__(self, other):
         return pydap.handlers.lib.ConstraintExpression(
             "%s<=%s" % (self.id, encode(other))
-        )
-
-    def __gt__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s>%s" % (self.id, encode(other))
-        )
-
-    def __lt__(self, other):
-        return pydap.handlers.lib.ConstraintExpression(
-            "%s<%s" % (self.id, encode(other))
         )
 
 
