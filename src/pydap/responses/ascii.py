@@ -46,7 +46,8 @@ class ASCIIResponse(BaseResponse):
 @singledispatch
 def ascii(var, printname=True):
     """A single dispatcher for the ASCII response."""
-    raise StopIteration
+    """TODO: Implement this function"""
+    pass
 
 
 @ascii.register(SequenceType)
