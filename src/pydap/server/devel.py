@@ -81,82 +81,53 @@ class LocalTestServer(object):
     >>> server.shutdown()
     """
 
-    def __init__(
-        self,
-        application=BaseHandler(DefaultDataset),
-        port=None,
-        wait=0.5,
-        polling=1e-2,
-        as_process=False,
-    ):
-        self._port = port or get_open_port()
+    def __init__(self, application=BaseHandler(DefaultDataset), port=None,
+        wait=0.5, polling=0.01, as_process=False):
         self.application = application
-        self._wait = wait
-        self._polling = polling
-        self._as_process = as_process
-        self._address = "0.0.0.0"
+        self.port = port or get_open_port()
+        self.wait = wait
+        self.polling = polling
+        self.as_process = as_process
+        
+        self._httpd = None
+        self._shutdown = None
+        self._server = None
 
     @property
     def url(self):
-        return "http://{0}:{1}/".format(self._address, self.port)
+        return "http://localhost:%s" % self.port
 
     def start(self):
-        # Start a simple WSGI server:
-        application = self.application
-
-        self._httpd = make_server(self._address, self.port, application)
-        kwargs = {"poll_interval": 0.1}
-
-        if self._as_process:
+        self._httpd = make_server('', self.port, self.application)
+        if self.as_process:
             self._shutdown = multiprocessing.Event()
-            if sys.platform in ["darwin", "win32"]:
-                # see https://github.com/python/cpython/issues/77906
-                # no long term solution, simply temporaty fix
-                ctx = multiprocessing.get_context("fork")
-                Process = ctx.Process
-            else:
-                Process = multiprocessing.Process
-            self._server = Process(
+            self._server = multiprocessing.Process(
                 target=run_server_in_process,
-                args=(self._httpd, self._shutdown),
-                kwargs=kwargs,
-            )
+                args=(self._httpd, self._shutdown))
         else:
+            self._shutdown = threading.Event()
             self._server = threading.Thread(
-                target=self._httpd.serve_forever, kwargs=kwargs
-            )
-
+                target=run_server_in_process,
+                args=(self._httpd, self._shutdown))
         self._server.start()
         self.poll_server()
 
     def poll_server(self):
-        # Poll the server
-        ok = False
-        for trial in range(int(math.ceil(self._wait / self._polling))):
+        start = time.time()
+        while True:
             try:
-                # When checking whether server has started, do
-                # not verify ssl:
-                resp = get_response(
-                    Request.blank(self.url + ".dds"), None, verify=False
-                )
-                ok = resp.status_code == 200
-            except HTTPError:
-                pass
-            if ok:
-                break
-            time.sleep(self._polling)
-
-        if not ok:
-            self.shutdown()
-            raise Exception(
-                (
-                    "LocalTestServer did not start in {0}s. "
-                    "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
-            )
+                response = get_response(self.url)
+                if response.status == 200:
+                    break
+            except:
+                if time.time() - start > self.wait:
+                    raise RuntimeError("Server did not start in time")
+                time.sleep(self.polling)
 
     @property
     def port(self):
+        if self._httpd is not None:
+            return self._httpd.server_port
         return self._port
 
     def __enter__(self):
@@ -164,13 +135,13 @@ class LocalTestServer(object):
         return self
 
     def shutdown(self):
-        # Tell the server to shutdown:
-        if self._as_process:
+        if self._shutdown is not None:
             self._shutdown.set()
-        else:
-            self._httpd.shutdown()
-        self._server.join()
-        self._httpd.server_close()
+            if self._server is not None:
+                self._server.join()
+            self._httpd = None
+            self._shutdown = None
+            self._server = None
 
     def __exit__(self, *_):
         self.shutdown()
