@@ -173,13 +173,6 @@ def mean(dataset, var, axis=0):
         dimensions=dims,
         attributes=var.array.attributes,
     )
-    for dim in dims:
-        out[dim] = BaseType(
-            name=dim,
-            data=var[dim].data[:],
-            dimensions=(dim,),
-            attributes=var[dim].attributes,
-        )
     return out
 
 
