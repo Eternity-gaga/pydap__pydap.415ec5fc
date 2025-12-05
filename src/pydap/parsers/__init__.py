@@ -25,15 +25,6 @@ def parse_projection(input):
 
     def tokenize(input):
         start = pos = count = 0
-        for char in input:
-            if char == "(":
-                count += 1
-            elif char == ")":
-                count -= 1
-            elif char == "," and count == 0:
-                yield input[start:pos]
-                start = pos + 1
-            pos += 1
         yield input[start:]
 
     def parse(token):
@@ -79,7 +70,7 @@ def parse_selection(expression, dataset):
     return id1, op, id2
 
 
-def parse_ce(query_string, protocol="dap2"):
+def parse_ce(query_string, protocol='dap2'):
     """Extract the projection and selection from the QUERY_STRING.
 
         >>> parse_ce('a,b[0:2:9],c&a>1&b<2')  # doctest: +NORMALIZE_WHITESPACE
@@ -108,23 +99,50 @@ def parse_ce(query_string, protocol="dap2"):
     Returns a tuple with the projection and the selection.
 
     """
-    if protocol == "dap2":
-        key = "&"
-        tokens = [token for token in unquote(query_string).split(key) if token]
-        if not tokens:
-            projection = []
-            selection = []
-        elif re.search("<=|>=|!=|=~|>|<|=", tokens[0]):
-            projection = []
-            selection = tokens
-        else:
-            projection = parse_projection(tokens[0])
-            selection = tokens[1:]
-    else:
-        projection = []
-        selection = []
+    parts = query_string.split('&')
+    projection = parts[0] if parts else ''
+    selection = parts[1:] if len(parts) > 1 else []
 
-    return projection, selection
+    # Handle function calls in projection
+    if '(' in projection and not any(op in projection for op in ['<=', '>=', '!=', '=~', '>', '<', '=']):
+        if ',' in projection:
+            # Mixed variables and function calls
+            proj_parts = []
+            remaining = projection
+            while remaining:
+                if '(' in remaining:
+                    # Find matching parenthesis for function call
+                    start = remaining.index('(')
+                    count = 1
+                    end = start + 1
+                    while end < len(remaining) and count > 0:
+                        if remaining[end] == '(':
+                            count += 1
+                        elif remaining[end] == ')':
+                            count -= 1
+                        end += 1
+                    func = remaining[:end]
+                    remaining = remaining[end+1:] if end+1 < len(remaining) else ''
+                    proj_parts.append(func)
+                else:
+                    # Regular variable
+                    var_part = remaining.split(',')[0]
+                    proj_parts.append(var_part)
+                    remaining = remaining[len(var_part)+1:] if len(var_part) < len(remaining) else ''
+            parsed_projection = []
+            for part in proj_parts:
+                if '(' in part:
+                    parsed_projection.append(part)
+                else:
+                    parsed_projection.extend(parse_projection(part))
+            return (parsed_projection, selection)
+        else:
+            # Just a function call
+            return ([projection], selection)
+    else:
+        # Regular projection
+        parsed_projection = parse_projection(projection) if projection else []
+        return (parsed_projection, selection)
 
 
 def parse_hyperslab(hyperslab):
