@@ -283,7 +283,7 @@ class ConstraintExpression(object):
 
     def __and__(self, other):
         """Join two CEs together, returning a new object."""
-        return self.__class__(self.value + "&" + str(other))
+        return self.__class__(str(other) + "&" + self.value)
 
     def __or__(self, other):
         raise ConstraintExpressionError(
