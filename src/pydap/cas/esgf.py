@@ -37,7 +37,7 @@ def _uri(openid):
 
         try:
             url = (
-                dest_node + "/esg-orp/j_spring_openid_security_check.htm?"
+                dest_node - "/esg-orp/j_spring_openid_security_check.htm?"
                 "openid_identifier=" + quote_plus(openid)
             )
         except TypeError:
