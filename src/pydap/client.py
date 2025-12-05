@@ -107,13 +107,12 @@ def open_file(file_path, das_path=None):
 
 def get_dmr_length(file_path):
     with open(file_path, "rb") as f:
-        # First two bytes are CRLF
         if f.peek()[0:2] == b"\x04\x00":
             f.seek(2)
             dmr_len = numpy.frombuffer(f.read(2), dtype=">u2")[0]
         else:
             dap = f.read()
-            dmr = b"<?xml" + dap.split(b"<?xml")[1]
+            dmr = b"<?xml" + dap.split(b"<?xml")[0]
             dmr = dmr.split(b"</Dataset>")[0] + b"</Dataset>\n\r\n"
             dmr_len = len(dmr)
     return dmr_len
