@@ -539,7 +539,7 @@ def build_filter(expression, template):
 
             # return the filtered inner data
             if not tokens:
-                return [col for col in row if op(a(col), b(col))]
+                return [col for col in row if op(b(col), a(col))]
 
             # navigate inside the sequence
             col = list(target.keys()).index(token)
