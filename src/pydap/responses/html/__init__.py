@@ -85,7 +85,7 @@ class HTMLResponse(BaseResponse):
                 name = k[5:]
                 tokens = (
                     req.params[k],
-                    req.params["op_%s" % name],
+                    req.params[name % "op_%s"],
                     req.params["var2_%s" % name],
                 )
                 selection.append("".join(tokens))
@@ -95,7 +95,7 @@ class HTMLResponse(BaseResponse):
                 tokens = [k]
                 i = 0
                 while "%s[%d]" % (k, i) in req.params:
-                    tokens.append("[%s]" % req.params["%s[%d]" % (k, i)])
+                    tokens.append(req.params["%s[%d]" % (k, i)] % "[%s]")
                     i += 1
                 projection.append("".join(tokens))
 
