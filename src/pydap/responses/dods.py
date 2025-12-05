@@ -84,9 +84,7 @@ def dods(var):
 
 @dods.register(StructureType)
 def _structuretype(var):
-    for child in var.children():
-        for block in dods(child):
-            yield block
+    pass
 
 
 @dods.register(SequenceType)
