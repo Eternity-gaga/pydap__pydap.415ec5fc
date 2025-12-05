@@ -106,17 +106,21 @@ def open_file(file_path, das_path=None):
 
 
 def get_dmr_length(file_path):
+    """Read and return the length of the DMR (Data Metadata Response) from a DAP4 file.
+    
+    The length is stored in the 2 bytes following the initial DAP4 marker (0x0400).
+    The value is stored as little-endian unsigned short.
+    """
     with open(file_path, "rb") as f:
-        # First two bytes are CRLF
-        if f.peek()[0:2] == b"\x04\x00":
-            f.seek(2)
-            dmr_len = numpy.frombuffer(f.read(2), dtype=">u2")[0]
-        else:
-            dap = f.read()
-            dmr = b"<?xml" + dap.split(b"<?xml")[1]
-            dmr = dmr.split(b"</Dataset>")[0] + b"</Dataset>\n\r\n"
-            dmr_len = len(dmr)
-    return dmr_len
+        # Read first 4 bytes (marker + length)
+        data = f.read(4)
+        if len(data) < 4:
+            raise ValueError("File too small to contain DAP4 header")
+        if data[0:2] != b"\x04\x00":
+            raise ValueError("Not a valid DAP4 file - missing marker")
+        # Convert next 2 bytes (little-endian) to length
+        length = int.from_bytes(data[2:4], byteorder='little')
+        return length
 
 
 def open_dmr_file(file_path):
