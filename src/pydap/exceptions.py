@@ -35,7 +35,7 @@ class ConstraintExpressionError(ServerError):
     pass
 
 
-class HandlerError(DapError):
+class HandlerError(Exception):
     """Generic error with a handler."""
 
     pass
