@@ -18,7 +18,7 @@ except ImportError:
         """
 
         def __init__(self, *exceptions):
-            self._exceptions = exceptions
+            self._exceptions = list(exceptions)
 
         def __enter__(self):
             pass
