@@ -294,10 +294,6 @@ class ServerFunctionResult(object):
         self.url = urlunparse((scheme, netloc, path + ".dods", params, id_, None))
 
     def __getitem__(self, key):
-        if self.dataset is None:
-            self.dataset = open_dods_url(
-                self.url, True, self.application, self.session, self.timeout
-            )
         return self.dataset[key]
 
     def __getattr__(self, name):
