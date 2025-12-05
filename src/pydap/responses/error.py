@@ -22,27 +22,35 @@ class ErrorResponse(object):
     """
 
     def __init__(self, info):
-        # get exception message
-        buf = StringIO()
-        print_exception(*info, file=buf)
-        message = encode(buf.getvalue())
-
-        # build error message
-        code = getattr(info[0], "code", -1)
-        self.body = str(
-            """Error {{
-    code = {0};
-    message = {1};
-}}"""
-        ).format(code, message)
+        """Initialize the error response with exception info."""
+        self.info = info
 
     def __call__(self, environ, start_response):
-        res = Response()
-        res.text = self.body
-        res.status = "500 Internal Error"
-        res.content_type = "text/plain"
-        res.charset = "utf-8"
-        res.headers.add("Content-description", "OPeNDAP_error")
-        res.headers.add("OPeNDAP-Server", "pydap/%s" % __version__)
-
-        return res(environ, start_response)
+        """Generate the error response in DAP format."""
+        # Create a buffer to capture the error output
+        buffer = StringIO()
+        
+        # Write the DAP error header
+        buffer.write("Error {\n")
+        buffer.write("    code = -1;\n")
+        buffer.write("    message = \"%s\";\n" % str(self.info))
+        buffer.write("};\n")
+        
+        # Add the traceback if available
+        if hasattr(self.info, '__traceback__'):
+            buffer.write("\n")
+            print_exception(
+                type(self.info),
+                self.info,
+                self.info.__traceback__,
+                file=buffer
+            )
+        
+        # Create and return the response
+        response = Response(
+            body=buffer.getvalue(),
+            status=500,
+            content_type="text/plain",
+            charset="utf-8"
+        )
+        return response(environ, start_response)
