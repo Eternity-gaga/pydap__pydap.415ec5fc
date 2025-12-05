@@ -159,11 +159,12 @@ def supported(filepath, handlers=None):
     Returns a boolean.
 
     """
-    try:
-        get_handler(filepath, handlers, instantiate=False)
-        return True
-    except ExtensionNotSupportedError:
+    if handlers is None:
         return False
+        
+    # Get file extension and remove the dot
+    ext = os.path.splitext(filepath)[1][1:].lower()
+    return ext in handlers
 
 
 def alphanum_key(s):
