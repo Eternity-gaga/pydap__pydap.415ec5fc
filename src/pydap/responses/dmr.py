@@ -107,7 +107,7 @@ def _basetype(var, level=0, path="/"):
             indent=(level + 1) * INDENT, name=key, type=_type
         )
         yield "{indent}<Value>{val}</Value>\n".format(
-            indent=(level + 2) * INDENT, val=value
+            indent=level * INDENT, val=value
         )
         yield "{indent}</Attribute>\n".format(indent=(level + 1) * INDENT)
     yield "{indent}</{type}>\n".format(indent=level * INDENT, type=_vartype)
@@ -117,5 +117,5 @@ def _basetype(var, level=0, path="/"):
         Maps = var.Maps
         for _map in Maps:
             yield '{indent}<Map name="{name}">\n'.format(
-                indent=(level + 1) * INDENT, name=_map
+                indent=level * INDENT, name=_map
             )
