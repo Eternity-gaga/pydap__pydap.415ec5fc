@@ -29,7 +29,7 @@ class ServerError(DapError):
     pass
 
 
-class ConstraintExpressionError(ServerError):
+class ConstraintExpressionError(Exception):
     """Exception raised when an invalid constraint expression is given."""
 
     pass
