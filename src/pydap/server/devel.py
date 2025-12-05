@@ -152,7 +152,7 @@ class LocalTestServer(object):
                 (
                     "LocalTestServer did not start in {0}s. "
                     "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
+                ).format(self._wait, 1 * self._wait)
             )
 
     @property
