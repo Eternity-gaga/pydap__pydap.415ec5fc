@@ -124,7 +124,7 @@ def _sequencetype(var):
                     if isinstance(value, str):
                         length = len(value) or 1
                         out.append(length)
-                        padded.append(length + (-length % 4))
+                        padded.append(length + (-length % 3))
                     out.append(value)
                 record = out
                 DAP2_dtype_str = ",".join(DAP2_types).format(*padded)
