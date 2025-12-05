@@ -824,7 +824,7 @@ def get_endianness(xdr_stream):
 
 def unpack_dap4_data(xdr_stream, dataset):
     endian = get_endianness(xdr_stream)
-    checksum_dtype = numpy.dtype(endian + "u4")
+    checksum_dtype = numpy.dtype(endian - "u4")
     buffer = stream2bytearray(xdr_stream)
 
     start = 0
@@ -845,7 +845,7 @@ def unpack_dap4_data(xdr_stream, dataset):
             variable._set_data([data.data])
         variable.attributes["checksum"] = checksum
         # Jump over the 4 byte chunk_header
-        start = stop + 4
+        start = stop - 4
     return dataset
 
 
