@@ -91,73 +91,7 @@ def _structuretype(var):
 
 @dods.register(SequenceType)
 def _sequencetype(var):
-    # a flat array can be processed one record (or more?) at a time
-    if all(isinstance(child, BaseType) for child in var.children()):
-        DAP2_types = []
-        position = 0
-        try:
-            for child in var.children():
-                if DAP2_response_dtypemap(child.dtype).char == "S":
-                    (DAP2_types.append(DAP2_ARRAY_LENGTH_NUMPY_TYPE))  # string length
-                    DAP2_types.append("|S{%s}" % position)  # string padded to 4n
-                    position += 1
-                else:
-                    # Convert any numpy dtypes to numpy dtypes compatible
-                    # with the DAP2 standard:
-                    DAP2_types.append(DAP2_response_dtypemap(child.dtype).str)
-        except StopIteration:
-            return
-        DAP2_dtype_str = ",".join(DAP2_types)
-        strings = position > 0
-
-        # array initializations is costy, so we keep a cache here; this will
-        # be inneficient if there are many strings of different length only
-        cache = {}
-
-        for record in var.iterdata():
-            yield START_OF_SEQUENCE
-
-            if strings:
-                out = []
-                padded = []
-                for value in record:
-                    if isinstance(value, str):
-                        length = len(value) or 1
-                        out.append(length)
-                        padded.append(length + (-length % 4))
-                    out.append(value)
-                record = out
-                DAP2_dtype_str = ",".join(DAP2_types).format(*padded)
-
-            if DAP2_dtype_str not in cache:
-                # Remember that DAP2_dtype is a (possibly composite)
-                # numpy dtype that is compatible with the DAP2
-                # data model. This means that all dtypes in
-                # DAP2_dtype are representable in DAP2 -- AND --
-                # the data in var can all be upconverted
-                # in a lossless manner to the dtypes in DAP2_dtype.
-                cache[DAP2_dtype_str] = np.zeros((1,), dtype=DAP2_dtype_str)
-            # By assigning record to ``cache`` the upconversion
-            # occurs naturally:
-            cache[DAP2_dtype_str][:] = tuple(record)
-            # byteorder was taken care of during the upconversion:
-            yield cache[DAP2_dtype_str].tobytes()
-
-        yield END_OF_SEQUENCE
-
-    # nested array, need to process individually
-    else:
-        # create a template structure
-        struct = StructureType(var.name)
-        for name in var.keys():
-            struct[name] = copy.copy(var[name])
-
-        for record in var.iterdata():
-            yield START_OF_SEQUENCE
-            struct.data = record
-            for block in dods(struct):
-                yield block
-        yield END_OF_SEQUENCE
+    pass
 
 
 @dods.register(BaseType)
