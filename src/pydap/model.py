@@ -846,7 +846,8 @@ class GridType(StructureType):
 
     @property
     def size(self):
-        return int(np.prod(self.shape))
+        """Return the total number of elements in the grid's array."""
+        return int(np.prod(self.array.shape))
 
     @property
     def output_grid(self):
