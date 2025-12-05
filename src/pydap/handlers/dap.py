@@ -509,8 +509,6 @@ class SequenceProxy(object):
         self.selection = selection or []
         self.slice = slice_ or (slice(None),)
         self.application = application
-        self.session = session
-        self.timeout = timeout
         self.verify = verify
 
         # this variable is true when only a subset of the children are selected

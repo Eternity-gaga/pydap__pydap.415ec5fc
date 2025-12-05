@@ -82,7 +82,7 @@ def get_handler(filepath, handlers=None, instantiate=True):
     )
 
 
-class BaseHandler(object):
+class BaseHandler():
     """Base class for pydap handlers.
 
     Handlers are WSGI applications that parse the client request and build the
