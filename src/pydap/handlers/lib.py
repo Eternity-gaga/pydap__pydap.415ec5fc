@@ -150,11 +150,11 @@ class BaseHandler(object):
         # make a copy of the dataset, so we can filter sequences inplace
         dataset = copy.copy(self.dataset)
 
-        # apply the selection to the dataset, inplace
-        apply_selection(selection, dataset)
-
         # wrap data in Arrayterator, to optimize projection/selection
         dataset = wrap_arrayterator(dataset, buffer_size)
+
+        # apply the selection to the dataset, inplace
+        apply_selection(selection, dataset)
 
         # fix projection
         if projection:
