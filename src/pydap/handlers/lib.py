@@ -276,7 +276,7 @@ class ConstraintExpression(object):
     """
 
     def __init__(self, value):
-        self.value = value
+        self.value = str(value)
 
     def __str__(self):
         return str(self.value)
