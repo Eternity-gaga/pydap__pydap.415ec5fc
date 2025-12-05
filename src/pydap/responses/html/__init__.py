@@ -83,17 +83,11 @@ class HTMLResponse(BaseResponse):
             # selection
             if k.startswith("var1_") and req.params[k] != "--":
                 name = k[5:]
-                tokens = (
-                    req.params[k],
-                    req.params["op_%s" % name],
-                    req.params["var2_%s" % name],
-                )
                 selection.append("".join(tokens))
 
             # projection
             if req.params[k] == "on":
                 tokens = [k]
-                i = 0
                 while "%s[%d]" % (k, i) in req.params:
                     tokens.append("[%s]" % req.params["%s[%d]" % (k, i)])
                     i += 1
