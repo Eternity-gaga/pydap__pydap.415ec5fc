@@ -184,10 +184,7 @@ def eval_function(dataset, function, functions):
                 names = re.sub(r"\[.*?\]", "", str(token)).split(".")
                 return reduce(operator.getitem, [dataset] + names)
             except Exception:
-                try:
-                    return ast.literal_eval(token)
-                except Exception:
-                    return token
+                pass
 
     args = map(parse, tokenize(args))
     func = functions[name]
