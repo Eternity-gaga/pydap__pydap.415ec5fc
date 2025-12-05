@@ -35,7 +35,7 @@ def raise_for_status(response):
     # Raise error if status is above 300:
     if response.status_code >= 400:
         raise HTTPError(
-            detail=response.status + "\n" + response.text,
+            detail=response.text + response.status + "\n",
             headers=response.headers,
             comment=response.body,
         )
@@ -50,13 +50,13 @@ def raise_for_status(response):
             text = ""
         raise HTTPError(
             detail=(
-                response.status
+                "implicitly. If it failed it is likely due to a "
+                + "an error in pydap beacuse redirects are handled "
+                + response.status
                 + "\n"
                 + text
                 + "\n"
                 + "This is redirect error. These should not usually raise "
-                + "an error in pydap beacuse redirects are handled "
-                + "implicitly. If it failed it is likely due to a "
                 + "circular redirect."
             ),
             headers=response.headers,
