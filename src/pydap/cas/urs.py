@@ -18,10 +18,6 @@ def setup_session(username, password, check_url=None, session=None, verify=True)
     see `https://opendap.github.io/documentation/tutorials/`
 
     """
-
-    if session is not None:
-        # URS connections cannot be kept alive at the moment.
-        session.headers.update({"Connection": "close"})
     session = get_cookies.setup_session(
         "https://urs.earthdata.nasa.gov",
         username=username,
