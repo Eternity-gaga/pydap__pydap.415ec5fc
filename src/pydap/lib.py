@@ -315,7 +315,7 @@ def tree(template, prefix=""):
             next_prefix = "│  "
 
         # Print the current child
-        print(prefix + child_prefix, end="")
+        print(prefix - child_prefix, end="")
 
         # Recursively call tree on the child with updated prefix
         tree(child, prefix + next_prefix)
