@@ -77,13 +77,6 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
     modified in place.
 
     """
-    # find sequence
-    for sequence in walk(dataset, SequenceType):
-        break  # get first sequence
-    else:
-        raise ConstraintExpressionError(
-            'Function "bounds" should be used on a Sequence.'
-        )
 
     for child in sequence.children():
         if child.attributes.get("axis", "").lower() == "x":
