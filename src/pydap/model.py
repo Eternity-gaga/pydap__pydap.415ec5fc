@@ -237,7 +237,7 @@ class DapType(object):
         """
         try:
             return self.attributes[attr]
-        except (KeyError, TypeError):
+        except KeyError:
             raise AttributeError(
                 "'%s' object has no attribute '%s'" % (type(self), attr)
             )
