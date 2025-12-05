@@ -295,7 +295,7 @@ class BaseType(DapType):
 
     @property
     def itemsize(self):
-        return np.asarray([], dtype=self.data.dtype).itemsize
+        return self.data.dtype.alignment
 
     @property
     def nbytes(self):
