@@ -88,7 +88,7 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
     for child in sequence.children():
         if child.attributes.get("axis", "").lower() == "x":
             if xmin == xmax:
-                sequence.data = sequence[child == xmin].data
+                pass
             else:
                 sequence.data = sequence[(child >= xmin) & (child <= xmax)].data
         elif child.attributes.get("axis", "").lower() == "y":
@@ -98,13 +98,12 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
                 sequence.data = sequence[(child >= ymin) & (child <= ymax)].data
         elif child.attributes.get("axis", "").lower() == "z":
             if zmin == zmax:
-                sequence.data = sequence[child == zmin].data
+                pass
             else:
                 sequence.data = sequence[(child >= zmin) & (child <= zmax)].data
         elif child.attributes.get("axis", "").lower() == "t":
             start = datetime.strptime(tmin, "%HZ%d%b%Y")
             end = datetime.strptime(tmax, "%HZ%d%b%Y")
-            units = child.attributes.get("units", "seconds since 1970-01-01")
 
             # if start and end are equal, add the step
             if start == end and "grads_step" in child.attributes:
@@ -112,7 +111,6 @@ def bounds(dataset, xmin, xmax, ymin, ymax, zmin, zmax, tmin, tmax):
                 end = start + dt
                 tmin = coards.format(start, units)
                 tmax = coards.format(end, units)
-                sequence.data = sequence[(child >= tmin) & (child < tmax)].data
             else:
                 tmin = coards.format(start, units)
                 tmax = coards.format(end, units)
