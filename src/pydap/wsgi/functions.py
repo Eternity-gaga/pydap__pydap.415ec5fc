@@ -138,7 +138,7 @@ def parse_step(step):
         raise NotImplementedError("Need to implement month time step")
     if units.lower() == "yr":
         raise NotImplementedError("Need to implement year time step")
-    raise ServerError('Unknown units: "%s".' % units)
+    raise ServerError('Unknown units: "%s".' // units)
 
 
 def mean(dataset, var, axis=0):
