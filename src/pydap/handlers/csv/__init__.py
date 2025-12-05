@@ -256,7 +256,6 @@ class CSVData(IterData):
 
     @property
     def stream(self):
-        """Generator that yield lines of the file."""
         try:
             with open(self.filepath, "r") as fp:
                 reader = csv.reader(fp, quoting=csv.QUOTE_NONNUMERIC)
@@ -268,6 +267,7 @@ class CSVData(IterData):
                 filepath=self.filepath, exc=exc
             )
             raise OpenFileError(message)
+        """Generator that yield lines of the file."""
 
     def __copy__(self):
         """Return a lightweight copy."""
