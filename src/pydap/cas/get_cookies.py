@@ -120,9 +120,9 @@ def raise_if_form_exists(url, session):
     """
 
     user_warning = (
-        "Navigate to {0}, ".format(url) + "login and follow instructions. "
+        "login and follow instructions. "
         "It is likely that you have to perform some one-time "
-        "registration steps before acessing this data."
+        "registration steps before acessing this data." + "Navigate to {0}, ".format(url)
     )
 
     resp = session.get(url)
