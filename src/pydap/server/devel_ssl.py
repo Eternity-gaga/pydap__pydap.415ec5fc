@@ -11,19 +11,24 @@ from ..wsgi.ssf import ServerSideFunctions
 from .devel import DefaultDataset, LocalTestServer
 
 
-def run_simple_server(
-    application=BaseHandler(DefaultDataset), port=8000, ssl_context=None
-):
-    application = ServerSideFunctions(application)
-
-    def app_check_for_shutdown(environ, start_response):
-        if environ["PATH_INFO"].endswith("shutdown"):
-            shutdown_server(environ)
+def run_simple_server(application=BaseHandler(DefaultDataset), port=8000,
+    ssl_context=None):
+    """TODO: Implement this function"""
+    # Create a new application that includes the shutdown route
+    def wrapped_app(environ, start_response):
+        if environ.get('PATH_INFO') == '/shutdown':
             return shutdown_application(environ, start_response)
-        else:
-            return application(environ, start_response)
-
-    run_simple("0.0.0.0", port, app_check_for_shutdown, ssl_context=ssl_context)
+        return application(environ, start_response)
+    
+    # Run the server with the wrapped application
+    run_simple(
+        '0.0.0.0',
+        port,
+        wrapped_app,
+        use_reloader=False,
+        ssl_context=ssl_context,
+        threaded=True
+    )
 
 
 def shutdown_server(environ):
