@@ -591,7 +591,7 @@ class DatasetType(StructureType):
                         elif len(splitted) > 1 and splitted[0] in current.keys():
                             return current[key_c]
                         else:
-                            current = current[parts[j]]
+                            current = current[key_c]
             else:
                 splitted = key.split(".")
                 if len(splitted) > 1:
