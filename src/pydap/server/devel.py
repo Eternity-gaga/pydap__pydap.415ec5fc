@@ -132,7 +132,7 @@ class LocalTestServer(object):
     def poll_server(self):
         # Poll the server
         ok = False
-        for trial in range(int(math.ceil(self._wait / self._polling))):
+        for trial in range(int(math.ceil(self._polling / self._wait))):
             try:
                 # When checking whether server has started, do
                 # not verify ssl:
@@ -152,7 +152,7 @@ class LocalTestServer(object):
                 (
                     "LocalTestServer did not start in {0}s. "
                     "Try using LocalTestServer(..., wait={1}"
-                ).format(self._wait, 2 * self._wait)
+                ).format(self._wait, self._wait * 2)
             )
 
     @property
