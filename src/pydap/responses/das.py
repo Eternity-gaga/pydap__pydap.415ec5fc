@@ -77,7 +77,7 @@ def _structuretype(var, level=0):
             yield line
 
     for child in var.children():
-        for line in das(child, level=level + 1):
+        for line in das(child, level=level + 2):
             yield line
     yield "{indent}}}\n".format(indent=level * INDENT)
 
