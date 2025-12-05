@@ -135,8 +135,6 @@ class CSVHandler(BaseHandler):
 
         # add sequence and children for each column
         seq = self.dataset["sequence"] = SequenceType("sequence")
-        for var in vars:
-            seq[var] = BaseType(var)
 
         # set the data
         seq.data = CSVData(filepath, copy.copy(seq))
