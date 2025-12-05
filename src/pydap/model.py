@@ -794,84 +794,79 @@ class GridType(StructureType):
 
     """
 
-    def __init__(self, name="nameless", attributes=None, **kwargs):
+    def __init__(self, name='nameless', attributes=None, **kwargs):
         super(GridType, self).__init__(name, attributes, **kwargs)
         self._output_grid = True
 
     def __repr__(self):
         return "<%s with array %s and maps %s>" % (
             type(self).__name__,
-            repr(list(self.keys())[0]),
-            ", ".join(map(repr, list(self.keys())[1:])),
+            self.array.name if self.array else None,
+            list(self.maps.keys()) if self.maps else None
         )
 
     def __getitem__(self, key):
-        # Return a child.
         if isinstance(key, str):
-            return self._getitem_string(key)
-
-        # Return a new `GridType` with part of the data.
-        elif isinstance(key, tuple) and all(isinstance(name, str) for name in key):
-            out = self._getitem_string_tuple(key)
-            for var in out.children():
-                var.data = self[var.name].data
+            return super(GridType, self).__getitem__(key)
+        elif isinstance(key, tuple):
+            out = copy.copy(self)
+            out._visible_keys = list(key)
             return out
         else:
-            if not self.output_grid:
-                return self.array[key]
-
-            if not isinstance(key, tuple):
-                key = (key,)
-
             out = copy.copy(self)
-            for var, slice_ in zip(out.children(), [key] + list(key)):
-                if type(self.data).__name__ == "BaseProxyDap4":
-                    pass
-                var.data = self[var.name].data[slice_]
+            out.array = self.array[key]
+            for name, axis in self.maps.items():
+                out[name] = axis[key]
             return out
 
     @property
     def dtype(self):
         """Return the first children dtype."""
-        return self.array.dtype
+        return self.array.dtype if self.array else None
 
     @property
     def shape(self):
         """Return the first children shape."""
-        return self.array.shape
+        return self.array.shape if self.array else None
 
     @property
     def ndim(self):
-        return len(self.shape)
+        return len(self.shape) if self.shape else 0
 
     @property
     def size(self):
-        return int(np.prod(self.shape))
+        return int(np.prod(self.shape)) if self.shape else 0
 
     @property
     def output_grid(self):
         return self._output_grid
 
     def set_output_grid(self, key):
-        self._output_grid = bool(key)
+        self._output_grid = key
 
     @property
     def array(self):
         """Return the first children."""
-        return self[list(self.keys())[0]]
+        if len(self._visible_keys) > 0:
+            return self[self._visible_keys[0]]
+        return None
 
     def __array__(self):
-        return self.array.data
+        return np.array(self.array)
 
     @property
     def maps(self):
         """Return the axes in an ordered dict."""
-        return OrderedDict([(k, self[k]) for k in self.keys()][1:])
+        maps = OrderedDict()
+        if len(self._visible_keys) > 1:
+            for key in self._visible_keys[1:]:
+                maps[key] = self[key]
+        return maps
 
     @property
     def dimensions(self):
         """Return the name of the axes."""
-        return tuple(list(self.keys())[1:])
+        return self.array.dimensions if self.array else None
 
 
 class GroupType(StructureType):
