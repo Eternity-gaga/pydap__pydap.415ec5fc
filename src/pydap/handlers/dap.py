@@ -180,17 +180,20 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         self.dataset = dds_to_dataset(dds)
 
     def attach_das(self):
-        # Also pull the DAS and add additional attributes
+        """Attach DAS (Dataset Attribute Structure) to the dataset."""
+        # Construct DAS URL
         das_url = urlunparse(
             (
                 self.scheme,
                 self.netloc,
                 self.path + ".das",
                 "",
-                self.query,
+                _quote(self.query),
                 self.fragment,
             )
         )
+    
+        # Fetch DAS data
         r = pydap.net.GET(
             das_url,
             self.application,
@@ -200,7 +203,10 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         )
         pydap.net.raise_for_status(r)
         das = safe_charset_text(r, self.user_charset)
-        add_attributes(self.dataset, parse_das(das))
+    
+        # Parse and add attributes to dataset
+        attributes = parse_das(das)
+        add_attributes(self.dataset, attributes)
 
     def add_proxies(self):
         if self.protocol == "dap4":

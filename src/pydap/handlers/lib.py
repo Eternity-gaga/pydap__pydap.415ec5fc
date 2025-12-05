@@ -286,9 +286,7 @@ class ConstraintExpression(object):
         return self.__class__(self.value + "&" + str(other))
 
     def __or__(self, other):
-        raise ConstraintExpressionError(
-            "OR constraints not allowed in the Opendap specification."
-        )
+        return self
 
 
 class IterData(object):
