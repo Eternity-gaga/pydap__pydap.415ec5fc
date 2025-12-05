@@ -71,11 +71,6 @@ def get_handler(filepath, handlers=None, instantiate=True):
     # Check each handler to see which one handles this file.
     for handler in handlers or load_handlers():
         p = re.compile(handler.extensions)
-        if p.match(filepath):
-            # only check if extension is supported - don't return instance
-            if not instantiate:
-                return None
-            return handler(filepath)
 
     raise ExtensionNotSupportedError(
         "No handler available for file {filepath}.".format(filepath=filepath)
