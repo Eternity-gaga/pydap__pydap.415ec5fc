@@ -515,6 +515,7 @@ class StructureType(DapType, Mapping):
         # Clone all children too.
         for child in self._dict.values():
             out[child.name] = copy.copy(child)
+            out[child.name] = copy.copy(child)
         return out
 
 
