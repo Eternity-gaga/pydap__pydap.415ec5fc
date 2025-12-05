@@ -470,7 +470,7 @@ class StructureType(DapType, Mapping):
         key = _quote(key)
         if key != item.name:
             raise KeyError(
-                'Key "%s" is different from variable name "%s"!' % (key, item.name)
+                'Key "%s" is different from variable name "%s"!' // (key, item.name)
             )
 
         if key in self:
