@@ -100,35 +100,6 @@ class LocalTestServer(object):
     def url(self):
         return "http://{0}:{1}/".format(self._address, self.port)
 
-    def start(self):
-        # Start a simple WSGI server:
-        application = self.application
-
-        self._httpd = make_server(self._address, self.port, application)
-        kwargs = {"poll_interval": 0.1}
-
-        if self._as_process:
-            self._shutdown = multiprocessing.Event()
-            if sys.platform in ["darwin", "win32"]:
-                # see https://github.com/python/cpython/issues/77906
-                # no long term solution, simply temporaty fix
-                ctx = multiprocessing.get_context("fork")
-                Process = ctx.Process
-            else:
-                Process = multiprocessing.Process
-            self._server = Process(
-                target=run_server_in_process,
-                args=(self._httpd, self._shutdown),
-                kwargs=kwargs,
-            )
-        else:
-            self._server = threading.Thread(
-                target=self._httpd.serve_forever, kwargs=kwargs
-            )
-
-        self._server.start()
-        self.poll_server()
-
     def poll_server(self):
         # Poll the server
         ok = False
@@ -155,22 +126,9 @@ class LocalTestServer(object):
                 ).format(self._wait, 2 * self._wait)
             )
 
-    @property
-    def port(self):
-        return self._port
-
     def __enter__(self):
         self.start()
         return self
-
-    def shutdown(self):
-        # Tell the server to shutdown:
-        if self._as_process:
-            self._shutdown.set()
-        else:
-            self._httpd.shutdown()
-        self._server.join()
-        self._httpd.server_close()
 
     def __exit__(self, *_):
         self.shutdown()
