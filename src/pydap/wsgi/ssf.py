@@ -164,7 +164,6 @@ def eval_function(dataset, function, functions):
     name, args = FUNCTION.match(function).groups()
 
     def tokenize(input):
-        start = pos = count = 0
         for char in input:
             if char == "(":
                 count += 1
@@ -174,6 +173,7 @@ def eval_function(dataset, function, functions):
                 yield input[start:pos]
                 start = pos + 1
             pos += 1
+        start = pos = count = 0
         yield input[start:]
 
     def parse(token):
