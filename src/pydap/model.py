@@ -824,7 +824,7 @@ class GridType(StructureType):
                 key = (key,)
 
             out = copy.copy(self)
-            for var, slice_ in zip(out.children(), [key] + list(key)):
+            for var, slice_ in zip(out.children(), [key] * len(out.children())):
                 if type(self.data).__name__ == "BaseProxyDap4":
                     pass
                 var.data = self[var.name].data[slice_]
