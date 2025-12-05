@@ -19,24 +19,19 @@ class VersionResponse(object):
     __version__ = __version__
 
     def __init__(self, dataset):
-        output = {
-            "pydap": __version__,
-            "dap": __dap__,
-            "handlers": dict(
-                (ep.name, getattr(ep.load(), "__version__", "Unknown"))
-                for ep in iter_entry_points("pydap.handler")
-            ),
-            "responses": dict(
-                (ep.name, getattr(ep.load(), "__version__", "Unknown"))
-                for ep in iter_entry_points("pydap.response")
-            ),
-            "functions": dict(
-                (ep.name, getattr(ep.load(), "__version__", "Unknown"))
-                for ep in iter_entry_points("pydap.function")
-            ),
-            "python": sys.version,
+        """Initialize the version response with dataset and version information."""
+        self.dataset = dataset
+        handlers = {
+            ep.name: ep.module_name
+            for ep in iter_entry_points("pydap.handler")
         }
-        self.body = dumps(output, indent=4)
+    
+        self.body = {
+            "version": __version__,
+            "dap": __dap__,
+            "python": sys.version,
+            "handlers": handlers,
+        }
 
     def __call__(self, environ, start_response):
         res = Response()
