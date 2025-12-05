@@ -252,18 +252,6 @@ def apply_projection(projection, dataset):
     # apply slices
     for p in projection:
         target = out
-        for name, slice_ in p:
-            target, parent = target[name], target
-
-            if slice_:
-                if isinstance(target, BaseType):
-                    target.data = target[slice_]
-                elif isinstance(target, SequenceType):
-                    parent[name] = target[slice_[0]]
-                elif isinstance(target, GridType):
-                    parent[name] = target[slice_]
-                else:
-                    raise ConstraintExpressionError("Invalid projection!")
 
     return out
 
