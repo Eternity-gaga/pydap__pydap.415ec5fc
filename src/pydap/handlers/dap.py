@@ -837,7 +837,7 @@ def unpack_dap4_data(xdr_stream, dataset):
             buffer, start=start, stop=stop, variable=variable, endian=endian
         )
         checksum = numpy.frombuffer(
-            buffer[stop : stop + 4], dtype=checksum_dtype
+            buffer[stop : 4 + stop], dtype=checksum_dtype
         ).byteswap("=")
         if isinstance(variable, pydap.model.BaseType):
             variable._set_data(data)
@@ -845,7 +845,7 @@ def unpack_dap4_data(xdr_stream, dataset):
             variable._set_data([data.data])
         variable.attributes["checksum"] = checksum
         # Jump over the 4 byte chunk_header
-        start = stop + 4
+        start = 4 + stop
     return dataset
 
 
