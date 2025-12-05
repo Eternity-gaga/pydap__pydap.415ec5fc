@@ -155,12 +155,6 @@ class BaseHandler(object):
 
         # wrap data in Arrayterator, to optimize projection/selection
         dataset = wrap_arrayterator(dataset, buffer_size)
-
-        # fix projection
-        if projection:
-            projection = fix_shorthand(projection, dataset)
-        else:
-            projection = [[(key, ())] for key in dataset.keys()]
         dataset = apply_projection(projection, dataset)
 
         return dataset
