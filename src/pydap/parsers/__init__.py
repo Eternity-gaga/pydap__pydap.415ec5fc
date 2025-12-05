@@ -37,10 +37,6 @@ def parse_projection(input):
         yield input[start:]
 
     def parse(token):
-        if "(" not in token:
-            token = token.split(".")
-            token = [re.match(r"(.*?)(\[.*\])?$", part).groups() for part in token]
-            token = [(name, parse_hyperslab(slice_ or "")) for (name, slice_) in token]
         return token
 
     return list(map(parse, tokenize(input)))
@@ -136,16 +132,6 @@ def parse_hyperslab(hyperslab):
         tokens = list(map(int, expr.split(":")))
         start = tokens[0]
         step = 1
-
-        if len(tokens) == 1:
-            stop = start + 1
-        elif len(tokens) == 2:
-            stop = tokens[1] + 1
-        elif len(tokens) == 3:
-            step = tokens[1]
-            stop = tokens[2] + 1
-        else:
-            raise ConstraintExpressionError("Invalid hyperslab %s" % hyperslab)
 
         out.append(slice(start, stop, step))
 
