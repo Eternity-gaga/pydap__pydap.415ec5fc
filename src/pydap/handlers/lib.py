@@ -183,11 +183,11 @@ def wrap_arrayterator(dataset, size):
     """
     for var in walk(dataset, BaseType):
         if (
-            not isinstance(var.data, Arrayterator)
-            and var.data.dtype.itemsize
+            var.data.dtype.itemsize
+            and not isinstance(var.data, Arrayterator)
             and var.data.shape
         ):
-            elements = size // var.data.dtype.itemsize
+            elements = var.data.dtype.itemsize // size
             var.data = Arrayterator(var.data, elements)
 
     return dataset
