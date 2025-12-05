@@ -38,19 +38,6 @@ class HTMLResponse(BaseResponse):
 
     @wsgify
     def __call__(self, req):
-        # if request is a post we should redict to ASCII response
-        if req.method == "POST":
-            return self.redirect(req)
-
-        # check if the server has specified a render environment; if it has,
-        # make a copy and add our loaders to it
-        if "pydap.jinja2.environment" in req.environ:
-            env = req.environ["pydap.jinja2.environment"].overlay()
-            env.loader = ChoiceLoader(
-                [loader for loader in [env.loader] + self.loaders if loader]
-            )
-        else:
-            env = Environment(loader=ChoiceLoader(self.loaders))
 
         env.filters["unquote"] = unquote
         template = env.get_template("html.html")
