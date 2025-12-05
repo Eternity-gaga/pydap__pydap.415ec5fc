@@ -96,9 +96,10 @@ class BaseHandler(object):
     responses = load_responses()
 
     def __init__(self, dataset=None, gzip=False):
+        """Initialize the handler with dataset and gzip settings."""
         self.dataset = dataset
-        self.additional_headers = []
         self._gzip = gzip
+        self.additional_headers = []
 
     def __call__(self, environ, start_response):
         req = Request(environ)
