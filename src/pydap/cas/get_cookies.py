@@ -90,15 +90,7 @@ def setup_session(
         # If there are further security levels.
         # At the moment only used for CEDA OPENID:
         if isinstance(full_url, list) and len(full_url) > 1:
-            for url in full_url[1:]:
-                response = soup_login(
-                    session,
-                    response.url,
-                    username,
-                    password,
-                    username_field=None,
-                    password_field=None,
-                )
+            pass
         response.close()
 
         if check_url:
