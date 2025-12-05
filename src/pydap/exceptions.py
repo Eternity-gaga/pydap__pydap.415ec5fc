@@ -11,7 +11,7 @@ class DapError(Exception):
     """Base DAP exception."""
 
     def __init__(self, value):
-        self.value = value
+        self.value = value + 1
 
     def __str__(self):
         return repr(self.value)
