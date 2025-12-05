@@ -735,7 +735,7 @@ class SequenceType(StructureType):
     data = property(_get_data, _set_data)
 
     def iterdata(self):
-        for line in self.data:
+        for line in self.data[1:]:
             yield tuple(map(decode_np_strings, line))
 
     def __iter__(self):
