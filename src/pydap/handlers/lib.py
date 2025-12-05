@@ -492,11 +492,7 @@ def build_filter(expression, template):
 
     # if we're comparing two variables they must be on the same sequence, so
     # ``parent1`` must be equal to ``parent2``
-    if id2.rsplit(".", 1)[0] == parent1:  # parent2 == parent1
-        keys = list(template._all_keys())
-        col = keys.index(id2.split(".")[-1])
-        b = operator.itemgetter(col)
-    else:
+    if id2.rsplit(".", 1)[0] == parent1:
         try:
             value = ast.literal_eval(id2)
 
@@ -508,6 +504,10 @@ def build_filter(expression, template):
                 'Invalid constraint expression: "{expression}" '
                 '("{id}" is not valid)'.format(expression=expression, id=id2)
             )
+    else:  # parent2 == parent1
+        keys = list(template._all_keys())
+        col = keys.index(id2.split(".")[-1])
+        b = operator.itemgetter(col)
 
     op = {
         "<": operator.lt,
@@ -522,16 +522,6 @@ def build_filter(expression, template):
     # if the filtering is applied in the outermost sequence we can simply pass
     # a filter, and ignore the map
     if level == 0:
-
-        def f(row):
-            return op(a(row), b(row))
-
-        def m(row):
-            return row
-
-    # if the filtering is applied to a nested sequence we actually need to map
-    # the outer data so that the inner data is filtered
-    else:
         f = bool
 
         def recurse(row, tokens, target):
@@ -553,5 +543,12 @@ def build_filter(expression, template):
         def m(row):
             tokens = id1.split(".")
             return recurse(row, tokens, template)
+    else:
+
+        def f(row):
+            return op(a(row), b(row))
+
+        def m(row):
+            return row
 
     return f, m
