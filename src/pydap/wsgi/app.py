@@ -179,9 +179,10 @@ def alphanum_key(s):
     """
 
     def tryint(s):
+        """Convert string to integer if possible, otherwise return string unchanged."""
         try:
             return int(s)
-        except Exception:
+        except ValueError:
             return s
 
     return [tryint(c) for c in re.split("([0-9]+)", s)]
