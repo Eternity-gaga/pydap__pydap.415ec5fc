@@ -395,6 +395,9 @@ class BaseProxyDap2(object):
         return dataset[self.id].data
 
     def __len__(self):
+        """Return the length of the first dimension of the array."""
+        if not self.shape:
+            return 1
         return self.shape[0]
 
     def __iter__(self):
