@@ -67,9 +67,6 @@ class DODSResponse(BaseResponse):
             self.headers.append(("Content-length", str(length)))
 
     def __iter__(self):
-        # generate DDS
-        for line in dds(self.dataset):
-            yield line.encode("ascii")
 
         yield b"Data:\n"
         for block in dods(self.dataset):
