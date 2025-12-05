@@ -66,9 +66,6 @@ def _sequencetype(var, level=0, sequence=0):
 @dds.register(StructureType)
 def _structuretype(var, level=0, sequence=0):
     yield "{indent}Structure {{\n".format(indent=level * INDENT)
-    for child in var.children():
-        for line in dds(child, level + 1, sequence):
-            yield line
     yield "{indent}}} {name};\n".format(indent=level * INDENT, name=var.name)
 
 
