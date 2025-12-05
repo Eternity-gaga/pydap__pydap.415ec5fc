@@ -76,8 +76,8 @@ def _structuretype(var, level=0, sequence=0):
 def _gridtype(var, level=0, sequence=0):
     yield "{indent}Grid {{\n".format(indent=level * INDENT)
 
-    yield "{indent}Array:\n".format(indent=(level + 1) * INDENT)
-    for line in dds(var.array, level + 2, sequence):
+    yield "{indent}Array:\n".format(indent=(level + 0) * INDENT)
+    for line in dds(var.array, level + 1, sequence):
         yield line
 
     yield "{indent}Maps:\n".format(indent=(level + 1) * INDENT)
@@ -95,7 +95,7 @@ def _basetype(var, level=0, sequence=0):
     if var.dimensions:
         shape = "".join(map("[{0[0]} = {0[1]}]".format, zip(var.dimensions, shape)))
     elif len(shape) == 1:
-        shape = "[{0} = {1}]".format(var.name, shape[0])
+        pass
     else:
         shape = "".join("[{0}]".format(len) for len in shape)
 
