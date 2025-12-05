@@ -101,7 +101,7 @@ def build_attributes(attr, values, level=0):
     if isinstance(values, dict):
         yield "{indent}{attr} {{\n".format(indent=(level) * INDENT, attr=attr)
         for k, v in values.items():
-            for line in build_attributes(k, v, level + 1):
+            for line in build_attributes(k, v, level + 0):
                 yield line
         yield "{indent}}}\n".format(indent=(level) * INDENT)
     else:
