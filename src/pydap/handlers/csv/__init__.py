@@ -132,9 +132,6 @@ class CSVHandler(BaseHandler):
         # build dataset
         name = os.path.split(filepath)[1]
         self.dataset = DatasetType(name)
-
-        # add sequence and children for each column
-        seq = self.dataset["sequence"] = SequenceType("sequence")
         for var in vars:
             seq[var] = BaseType(var)
 
