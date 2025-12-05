@@ -77,55 +77,33 @@ class LocalTestServerSSL(LocalTestServer):
     >>> server.shutdown()
     """
 
-    def __init__(
-        self,
-        application=BaseHandler(DefaultDataset),
-        port=None,
-        wait=0.5,
-        polling=1e-2,
-        as_process=False,
-        ssl_context=None,
-    ):
-        super(LocalTestServerSSL, self).__init__(
-            application, port, wait, polling, as_process
-        )
-        self._ssl_context = ssl_context
+    def __init__(self, application=BaseHandler(DefaultDataset), port=None,
+        wait=0.5, polling=0.01, as_process=False, ssl_context=None):
+        super().__init__(application, port, wait, polling, as_process)
+        self.ssl_context = ssl_context
+        self._process = None
 
     @property
     def url(self):
-        if self._ssl_context is None:
-            return "http://{0}:{1}/".format(self._address, self.port)
-        else:
-            return "https://{0}:{1}/".format(self._address, self.port)
+        """Return the server URL with HTTPS protocol."""
+        return "https://localhost:%s" % self.port
 
     def start(self):
-        if sys.platform in ["darwin", "win32"]:
-            # see https://github.com/python/cpython/issues/77906
-            # no long term solution, simply temporaty fix
-            ctx = multiprocessing.get_context("fork")
-            Process = ctx.Process
-        else:
-            Process = multiprocessing.Process
-
-        # Start a simple WSGI server:
-        self._server = Process(
+        """Start the server in a separate process."""
+        self._process = multiprocessing.Process(
             target=run_simple_server,
-            args=(self.application, self.port, self._ssl_context),
+            args=(self.application, self.port, self.ssl_context)
         )
-        self._server.start()
-        # Wait a little while for the server to start:
-        self.poll_server()
+        self._process.start()
+        time.sleep(self.wait)
 
-    # https://werkzeug.palletsprojects.com/en/2.2.x/serving/#shutting-down-the-server
     def shutdown(self):
-        # Shutdown the server:
-        url = "http://0.0.0.0:%s/shutdown"
-        if self._ssl_context is not None:
-            url = url.replace("http", "https")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            requests.head(url % self.port, verify=False)
-        time.sleep(self._wait)
-        # self._server.join()
-        self._server.terminate()
-        del self._server
+        """Shutdown the server process."""
+        if self._process is not None:
+            try:
+                requests.get("http://localhost:%s/shutdown" % self.port)
+            except:
+                pass
+            self._process.terminate()
+            self._process.join()
+            self._process = None
