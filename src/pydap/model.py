@@ -339,7 +339,6 @@ class BaseType(DapType):
         out.data = self._get_data_index(index)
         if type(self.data).__name__ == "BaseProxyDap4":
             out.attributes["checksum"] = self.data.checksum
-            out.attributes["Maps"] = self.Maps
         return out
 
     def __len__(self):
