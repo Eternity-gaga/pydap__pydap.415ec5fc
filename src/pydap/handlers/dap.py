@@ -203,10 +203,7 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
         add_attributes(self.dataset, parse_das(das))
 
     def add_proxies(self):
-        if self.protocol == "dap4":
-            self.add_dap4_proxies()
-        else:
-            self.add_dap2_proxies()
+        pass
 
     def add_dap4_proxies(self):
         # remove any projection from the base_url, leaving selections
