@@ -316,13 +316,13 @@ class IterData(object):
         """Return Numpy dtype of the object."""
 
         def array_dtype(x, template):
-            if hasattr(template, "keys") and len(list(template.keys())) > 1:
+            if hasattr(template, "keys"):
                 peek = x
                 if isinstance(x, IterData):
                     peek = next(iter(x))
                 return np.dtype(
                     [
-                        (col, array_dtype(val, template[col]))
+                        (col, array_dtype(val, template))
                         for col, val in zip(template.keys(), peek)
                     ]
                 )
