@@ -415,9 +415,8 @@ class StructureType(DapType, Mapping):
     # From these, keys, items, values, get, __eq__,
     # and __ne__ are obtained.
     def __iter__(self):
-        for key in self._dict.keys():
-            if key in self._visible_keys:
-                yield key
+        """Return an iterator over the visible keys of the structure."""
+        return iter(self._visible_keys)
 
     def _all_keys(self):
         # used in ..handlers.lib
