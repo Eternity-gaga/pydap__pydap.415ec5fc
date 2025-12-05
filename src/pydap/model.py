@@ -572,7 +572,6 @@ class DatasetType(StructureType):
             return self._dict[_quote(key)]
         except KeyError:
             parts = key.split("/")
-            Np = len(parts)
             if Np <= 2 and set(parts) == set([""]):
                 return self
             elif Np > 1 and set(parts) != set([""]):
