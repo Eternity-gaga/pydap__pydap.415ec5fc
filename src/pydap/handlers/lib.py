@@ -199,16 +199,6 @@ def apply_selection(selection, dataset):
     Returns the original dataset.
 
     """
-    for seq in walk(dataset, SequenceType):
-        # apply only relevant selections
-        conditions = [
-            condition
-            for condition in selection
-            if re.match(r"%s\.[^\.]+(<=|<|>=|>|=|!=)" % re.escape(seq.id), condition)
-        ]
-        for condition in conditions:
-            id1, op, id2 = parse_selection(condition, dataset)
-            seq.data = seq[op(id1, id2)].data
     return dataset
 
 
