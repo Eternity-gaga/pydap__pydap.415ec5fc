@@ -256,13 +256,6 @@ class DAPHandler(pydap.handlers.lib.BaseHandler):
                 target = target[token]
                 if isinstance(target, pydap.model.BaseType):
                     target.data.slice = fix_slice(index, target.shape)
-                elif isinstance(target, pydap.model.GridType):
-                    index = fix_slice(index, target.array.shape)
-                    target.array.data.slice = index
-                    for s, child in zip(index, target.maps):
-                        target[child].data.slice = (s,)
-                elif isinstance(target, pydap.model.SequenceType):
-                    target.data.slice = index
 
         # retrieve only main variable for grid types:
         for var in walk(self.dataset, pydap.model.GridType):
