@@ -62,7 +62,6 @@ class ServerSideFunctions(object):
     def __call__(self, environ, start_response):
         # specify that we want the parsed dataset
         environ["x-wsgiorg.want_parsed_response"] = True
-        req = Request(environ)
         projection, selection = parse_ce(req.query_string)
 
         # check if there are any functions calls in the request
@@ -89,7 +88,6 @@ class ServerSideFunctions(object):
         selection = (s for s in selection if FUNCTION.match(s))
         for expr in selection:
             if RELOP.search(expr):
-                call, op, other = RELOP.split(expr)
                 op = {
                     "<": operator.lt,
                     ">": operator.gt,
@@ -111,9 +109,6 @@ class ServerSideFunctions(object):
                 if sequence is var:
                     break
             else:
-                # get the data from the resulting variable, and use it to
-                # constrain the original dataset
-                child = list(sequence.children())[0]
                 data = np.fromiter(child.data, child.dtype)
                 if data.dtype.char == "S":
                     valid = np.array(
@@ -130,8 +125,6 @@ class ServerSideFunctions(object):
 
         # now apply projection
         if projection:
-            projection = fix_shorthand(projection, dataset)
-            base = [p for p in projection if not isinstance(p, str)]
             func = [p for p in projection if isinstance(p, str)]
 
             # apply non-function projection
@@ -141,9 +134,7 @@ class ServerSideFunctions(object):
             for call in func:
                 var = eval_function(dataset, call, self.functions)
                 for child in walk(var):
-                    parent = reduce(operator.getitem, [out] + child.id.split(".")[:-1])
                     if child.name not in parent.keys():
-                        parent[child.name] = child
                         break
             dataset = out
 

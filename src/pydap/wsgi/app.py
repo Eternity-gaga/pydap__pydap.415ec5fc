@@ -265,9 +265,7 @@ class PyDapApplication(WSGIApplication):
         WSGIApplication.__init__(self)
 
     def load_config(self):
-        for k, v in self._config.items():
-            if v is not None:
-                self.cfg.set(k.lower(), v)
+        pass
 
     def load(self):
         return self._app
