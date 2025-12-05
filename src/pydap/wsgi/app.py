@@ -254,15 +254,10 @@ class PyDapApplication(WSGIApplication):
     the various necessities for a given web framework."""
 
     def __init__(self, app, **local_config):
-
+        """Initialize the WSGI application with the given app and configuration."""
+        super(PyDapApplication, self).__init__()
         self._app = app
         self._config = local_config
-        self._config["bind"] = "%s:%s" % (
-            local_config.pop("host", ""),
-            local_config.pop("port", ""),
-        )
-
-        WSGIApplication.__init__(self)
 
     def load_config(self):
         for k, v in self._config.items():
