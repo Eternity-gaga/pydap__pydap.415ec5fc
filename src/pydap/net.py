@@ -85,8 +85,6 @@ def get_response(req, application, verify=True):
     ssl verification.
     """
     if verify:
-        resp = req.get_response(application)
-    else:
         # Here, we use monkeypatching. Webob does not provide a way
         # to bypass SSL verification.
         # This approach is never ideal but it appears to be the only option
@@ -107,6 +105,8 @@ def get_response(req, application, verify=True):
             if _create_default_https_ctx is not None:
                 # Restore verified context
                 ssl._create_default_https_context = _create_default_https_ctx
+    else:
+        resp = req.get_response(application)
     return resp
 
 
