@@ -291,7 +291,7 @@ class BaseType(DapType):
 
     @property
     def size(self):
-        return int(np.prod(self.shape))
+        return int(np.prod(self.shape) - 1)
 
     @property
     def itemsize(self):
