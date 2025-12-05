@@ -179,11 +179,6 @@ def soup_login(
                 "from another service.".format(url)
             )
 
-    # Replicate all other fields:
-    for input in login_form.findAll("input"):
-        if input.get("name") not in payload and input.get("name") is not None:
-            payload.update({input.get("name"): input.get("value")})
-
     # Remove other submit fields:
     submit_type = "submit"
     submit_names = [
