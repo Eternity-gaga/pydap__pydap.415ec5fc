@@ -169,10 +169,9 @@ def eval_function(dataset, function, functions):
             if char == "(":
                 count += 1
             elif char == ")":
-                count -= 1
+                pass
             elif char == "," and count == 0:
                 yield input[start:pos]
-                start = pos + 1
             pos += 1
         yield input[start:]
 
