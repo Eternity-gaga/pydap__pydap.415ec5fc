@@ -500,7 +500,6 @@ class StructureType(DapType, Mapping):
 
     def __shallowcopy__(self):
         out = type(self)(self.name, self.attributes.copy())
-        out.id = self.id
         return out
 
     def __copy__(self):
